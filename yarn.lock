@@ -512,14 +512,6 @@
   resolved "https://registry.yarnpkg.com/@rolldown/pluginutils/-/pluginutils-1.0.1.tgz#e3fcee093fbb5ce765e1ad088ff4de2889f6f9be"
   integrity sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw==
 
-"@signalsafe/simulator-core@0.7.3":
-  version "0.7.3"
-  resolved "https://registry.yarnpkg.com/@signalsafe/simulator-core/-/simulator-core-0.7.3.tgz#5f1c4c465a64a470cb6081dbf4a65f20f0c426e5"
-  integrity sha512-oB7Fc9X9LWTYiiScIIvHS9OmD3UA0pqYnK9kGxQvDfNqCrYsvuMB6dwFhA/GBLp0yA44mL1OAw5NOjuKtc/48g==
-  dependencies:
-    "@signalsafe/tree-spec" "^0.4.1"
-    zod "^4.6.7"
-
 "@signalsafe/simulator-core@0.7.4":
   version "0.7.4"
   resolved "https://registry.npmjs.org/@signalsafe/simulator-core/-/simulator-core-0.7.4.tgz#c2f37773707fff8e393a088ff3c369996d769d19"
@@ -1028,9 +1020,9 @@ jsdom@^31.0.1:
     xml-name-validator "^5.0.0"
 
 libphonenumber-js@^1.13.13:
-  version "1.13.16"
-  resolved "https://registry.yarnpkg.com/libphonenumber-js/-/libphonenumber-js-1.13.16.tgz#4fb06687be4d52f08e5a8c6e16509b8f46238fe6"
-  integrity sha512-tIOCM9yx2Go6d5/ZANe0K+G4AZek1Ymx81HxQpf19Sri4zMP95eQbKdnUGHAvFQ4nx0PeLhFqvAfisTADXj3tQ==
+  version "1.13.17"
+  resolved "https://registry.yarnpkg.com/libphonenumber-js/-/libphonenumber-js-1.13.17.tgz#d92bb4427763bc34b94ea2a855c19b2ba4bbb4f2"
+  integrity sha512-V92dxRHhYTsHF5B6IjR8rtKW6qL7xKuERPFFqZt7XQl8A+NikbwEzjhxGpM+R6JnWjaL7/wokWSdTG/eyYAscQ==
 
 lightningcss-android-arm64@1.33.0:
   version "1.33.0"
