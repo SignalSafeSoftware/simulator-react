@@ -1,5 +1,6 @@
+import { createWithAct } from './reactTestRenderer.js';
 import { createElement } from 'react';
-import { act, create } from 'react-test-renderer';
+import { act } from 'react-test-renderer';
 import { afterEach, expect, it, vi } from 'vitest';
 import PhoneCallView from '../src/views/phone/PhoneCallView.js';
 import { formatPhoneCallDuration } from '../src/views/phone/PhoneCallView.js';
@@ -27,9 +28,9 @@ it('delegates all call controls and cleans up its display clock', () => {
         onMute,
         onDigit,
     };
-    let root: ReturnType<typeof create>;
+    let root: ReturnType<typeof createWithAct>;
     act(() => {
-        root = create(createElement(PhoneCallView, props));
+        root = createWithAct(createElement(PhoneCallView, props));
     });
     act(() => root.root.findByProps({ 'aria-label': 'Answer call' }).props.onClick());
     expect(onAnswer).toHaveBeenCalledOnce();
@@ -59,7 +60,7 @@ it('delegates all call controls and cleans up its display clock', () => {
     expect(formatPhoneCallDuration(3661)).toBe('61:01');
 });
 it('renders the same twelve keypad digits and explicit disabled state', () => {
-    const root = create(createElement(PhoneKeypad, { onDigit: vi.fn(), disabled: true }));
+    const root = createWithAct(createElement(PhoneKeypad, { onDigit: vi.fn(), disabled: true }));
     const buttons = root.root.findAllByType('button');
     expect(buttons).toHaveLength(12);
     expect(buttons.every((button) => button.props.disabled)).toBe(true);
@@ -68,7 +69,7 @@ it('renders the same twelve keypad digits and explicit disabled state', () => {
 it('keeps contact writes and history actions optional and host-owned', () => {
     const onSubmit = vi.fn(),
         onCancel = vi.fn();
-    const root = create(
+    const root = createWithAct(
         createElement(PhoneContactEditor, {
             number: '',
             onNumberChange: vi.fn(),
@@ -82,7 +83,7 @@ it('keeps contact writes and history actions optional and host-owned', () => {
     expect(onCancel).toHaveBeenCalledOnce();
     expect(onSubmit).not.toHaveBeenCalled();
     root.unmount();
-    const detail = create(
+    const detail = createWithAct(
         createElement(PhoneHistoryDetail, {
             caller: 'Unknown',
             timestamp: 'Unknown date',
@@ -92,7 +93,7 @@ it('keeps contact writes and history actions optional and host-owned', () => {
     expect(detail.root.findAllByType('button')).toHaveLength(0);
     detail.unmount();
     const onLoadMore = vi.fn();
-    const pagination = create(
+    const pagination = createWithAct(
         createElement(PhoneHistoryPagination, {
             hasMore: false,
             loading: false,
@@ -117,7 +118,7 @@ it('supports host identity fields without duplicating the shared form or save co
         valueFields: createElement('input', { name: 'phoneNumbers' }),
         notice: createElement('output', {}, 'Review the current revision'),
     };
-    const root = create(createElement(PhoneContactEditor, props));
+    const root = createWithAct(createElement(PhoneContactEditor, props));
     expect(root.root.findAllByType('form')).toHaveLength(1);
     expect(root.root.findAllByProps({ name: 'name' })).toHaveLength(0);
     expect(root.root.findByProps({ name: 'company' })).toHaveProperty('props');

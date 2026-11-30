@@ -1,5 +1,5 @@
 import { MailComposeFields } from './MailComposeFields.js';
-import type { RefObject } from 'react';
+import type { Ref } from 'react';
 import { SIM_INPUT, SIM_BTN_OUTLINE } from '../../ui/styles/simulatorClasses.js';
 import type { Mail } from '@signalsafe/simulator-core/apps/contracts';
 import { useSimulatorLocale } from '../../i18n/SimulatorLocale.js';
@@ -44,7 +44,7 @@ export function MailDraftForm({
 }: Readonly<{
     draft: Mail;
     busy: boolean;
-    formRef: RefObject<HTMLFormElement>;
+    formRef: Ref<HTMLFormElement>;
     onChange: (draft: Mail) => void;
     onSubmit: () => void;
     onAttach: (file: File) => void;

@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 /**
  * Phone History tab: list of recent calls by kind (incoming, outgoing, missed, voicemail)
  * + optional scenario incoming-call row + optional Voicemail summary row.
@@ -83,7 +84,7 @@ export function PhoneHistoryRowButton({
     selected?: boolean;
     entryId?: string;
     children: React.ReactNode;
-}>): JSX.Element {
+}>): ReactElement {
     return (
         <button
             type='button'

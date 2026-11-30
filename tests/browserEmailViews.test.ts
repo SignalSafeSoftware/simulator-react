@@ -1,10 +1,11 @@
+import { createWithAct } from './reactTestRenderer.js';
 import React from 'react';
 import type { ReactTestRenderer } from 'react-test-renderer';
 import { describe, expect, it, vi } from 'vitest';
 import BrowserPageRenderer from '../src/views/browser/BrowserPageRenderer';
 import BrowserSimulatorView from '../src/views/browser/BrowserSimulatorView';
 import EmailSimulatorView from '../src/views/email/EmailSimulatorView';
-import { TestRenderer, act } from './reactTestRenderer';
+import { act } from './reactTestRenderer';
 import { flattenText } from './support/viewCoverageSupport';
 
 describe('browser and email views', () => {
@@ -12,7 +13,7 @@ describe('browser and email views', () => {
         const onAction = vi.fn();
         const onBack = vi.fn();
 
-        const renderer = TestRenderer.create(
+        const renderer = createWithAct(
             React.createElement(BrowserSimulatorView, {
                 payload: null,
                 screen: 'landing',
@@ -128,7 +129,7 @@ describe('browser and email views', () => {
 
         let pageRenderer: ReactTestRenderer | null = null;
         await act(async () => {
-            pageRenderer = TestRenderer.create(
+            pageRenderer = createWithAct(
                 React.createElement(BrowserPageRenderer, {
                     page: {
                         id: 'login',
@@ -227,7 +228,7 @@ describe('browser and email views', () => {
         let renderer: ReactTestRenderer | null = null;
 
         await act(async () => {
-            renderer = TestRenderer.create(
+            renderer = createWithAct(
                 React.createElement(EmailSimulatorView, {
                     payload: {
                         inbox: [

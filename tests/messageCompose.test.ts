@@ -1,5 +1,6 @@
+import { createWithAct } from './reactTestRenderer.js';
 import { createElement } from 'react';
-import { act, create } from 'react-test-renderer';
+import { act } from 'react-test-renderer';
 import { expect, it, vi } from 'vitest';
 import MessagesNewThreadView from '../src/views/messages/MessagesNewThreadView.js';
 it('retains a rejected message and only navigates after the host accepts it', async () => {
@@ -8,7 +9,7 @@ it('retains a rejected message and only navigates after the host accepts it', as
         .mockRejectedValueOnce(new Error('Try again'))
         .mockResolvedValueOnce(undefined);
     const onBack = vi.fn();
-    const view = create(createElement(MessagesNewThreadView, { onSend, onBack }));
+    const view = createWithAct(createElement(MessagesNewThreadView, { onSend, onBack }));
     act(() => view.root.findByType('input').props.onChange({ target: { value: '+12025550123' } }));
     act(() =>
         view.root

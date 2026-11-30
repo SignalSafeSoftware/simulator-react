@@ -1,4 +1,4 @@
-import { useId, type RefObject } from 'react';
+import { useId, type Ref } from 'react';
 import { FieldInputType } from '../../utils/payload/browserFieldType.js';
 import { AUTOCOMPLETE_OFF } from '../../constants.js';
 import { Copy, Eye, EyeOff } from 'lucide-react';
@@ -89,7 +89,7 @@ export function SecretForm({
     folders: readonly string[];
     typeLabels: TypeLabels;
     busy: boolean;
-    formRef: RefObject<HTMLFormElement>;
+    formRef: Ref<HTMLFormElement>;
     reveal: boolean;
     onReveal: () => void;
     onChange: (draft: Secret) => void;

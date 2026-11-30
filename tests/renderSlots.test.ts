@@ -1,3 +1,4 @@
+import { createWithAct } from './reactTestRenderer.js';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -12,11 +13,10 @@ import {
     SIM_PHONE_INCOMING_CALL_AFTER_ACTIONS,
     SIM_PHONE_INCOMING_CALL_EXTRA,
 } from '../src/ui/styles/semanticSimulatorClasses';
-import { TestRenderer } from './reactTestRenderer';
 import { collectBootstrapViolations } from './bootstrapClassDenylist';
 
 function renderNode(node: React.ReactNode) {
-    return TestRenderer.create(React.createElement(React.Fragment, null, node));
+    return createWithAct(React.createElement(React.Fragment, null, node));
 }
 
 describe('renderSlots', () => {

@@ -1,5 +1,6 @@
+import { createWithAct } from './reactTestRenderer.js';
 import { createElement } from 'react';
-import { act, create } from 'react-test-renderer';
+import { act } from 'react-test-renderer';
 import { describe, expect, it, vi } from 'vitest';
 import { ContactValuesEditor } from '../src/ui/contacts/ContactValuesEditor.js';
 import { ContactPhotoControls } from '../src/ui/contacts/ContactPhotoControls.js';
@@ -9,7 +10,7 @@ import { SIM_VISUALLY_HIDDEN } from '../src/ui/styles/simulatorClasses.js';
 describe('controlled contact groups', () => {
     it('preserves stable IDs and metadata while editing and clears a removed preference', () => {
         const onChange = vi.fn();
-        const view = create(
+        const view = createWithAct(
             createElement(ContactValuesEditor, {
                 kind: 'phone',
                 values: [
@@ -37,7 +38,7 @@ describe('controlled contact groups', () => {
     });
     it('shows selected image and delegates photo actions without persistence', () => {
         const remove = vi.fn();
-        const view = create(
+        const view = createWithAct(
             createElement(ContactPhotoControls, {
                 selectedImageUrl: 'blob:preview',
                 onSelect: vi.fn(),
@@ -65,7 +66,7 @@ describe('controlled contact groups', () => {
     it.each(['unsupported', 'unavailable'] as const)(
         'exposes a visible %s reason associated with its control',
         (state) => {
-            const view = create(
+            const view = createWithAct(
                 createElement(CapabilityButton, {
                     capability: { state, reason: 'Waiting for permission' },
                     children: 'Save',
@@ -81,7 +82,7 @@ describe('controlled contact groups', () => {
     it.each(['unsupported', 'unavailable'] as const)(
         'keeps a hidden %s reason accessible without exposing presentation props on the button',
         (state) => {
-            const view = create(
+            const view = createWithAct(
                 createElement(CapabilityButton, {
                     capability: { state, reason: 'A country code is required.' },
                     showReason: false,
@@ -117,7 +118,7 @@ describe('controlled contact groups', () => {
 });
 it('keeps the underlying photo picker unavailable and rejects a late selection after disabling', () => {
     const onSelect = vi.fn();
-    const view = create(
+    const view = createWithAct(
         createElement(ContactPhotoControls, {
             onSelect,
             onRemove: vi.fn(),

@@ -2,7 +2,7 @@ import { migratePhoneCalls } from '@signalsafe/simulator-core/phoneCalls';
 import type { SimulatorDevicePayload } from '@signalsafe/simulator-core/devicePayload';
 import type { TopicTag } from '../types/shapes.js';
 import { isSimulatorApp } from '@signalsafe/simulator-core/simulatorApp';
-import type { SimulatorTemplatePayload } from '../types/session.js';
+import type { SimulatorSessionContact, SimulatorTemplatePayload } from '../types/session.js';
 import { appToChannel, mapDevice, mapContacts, mapDirectory } from './fullDeviceToSession.js';
 import { mapEmail } from './device/emailMapper.js';
 import { mapMessages } from './device/messagesMapper.js';
@@ -20,11 +20,15 @@ export interface SimulatorPayloadMetadata {
     attemptId?: number | null;
 }
 
+export type FullDeviceSessionPayload = SimulatorTemplatePayload & {
+    contacts: SimulatorSessionContact[];
+};
+
 /** Convert full-device content directly, independently of any API template DTO. */
 export function fullDeviceToPayload(
     value: SimulatorDevicePayload,
     metadata: SimulatorPayloadMetadata = {},
-): SimulatorTemplatePayload {
+): FullDeviceSessionPayload {
     const entry = value?.entry_point;
     if (!entry || !isSimulatorApp(entry.app)) {
         throw new Error('Invalid simulator entry_point: a supported app is required.');

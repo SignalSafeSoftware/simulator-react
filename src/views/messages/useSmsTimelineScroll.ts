@@ -40,7 +40,7 @@ export function useSmsTimelineScroll({
 }) {
     const bodyRef = useRef<HTMLDivElement | null>(null);
     const listRef = useRef<HTMLUListElement | null>(null);
-    const position = useRef<Position>();
+    const position = useRef<Position | undefined>(undefined);
     const pending = useRef(false);
     const following = useRef(true);
     const loading = paging?.loading ?? false;

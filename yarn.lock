@@ -520,10 +520,18 @@
     "@signalsafe/tree-spec" "^0.4.1"
     zod "^4.6.7"
 
-"@signalsafe/simulator-theme-bootstrap@0.13.5":
-  version "0.13.5"
-  resolved "https://registry.yarnpkg.com/@signalsafe/simulator-theme-bootstrap/-/simulator-theme-bootstrap-0.13.5.tgz#fc88c2cd531fb9be7771d4d6fb49b8615e223530"
-  integrity sha512-iax1QJHFge01nv1FhR/nrTYOWZ4qDwF+HmFWgw2jMygk/i3ox4hAGVlOS4QXEnuGe4tZ9RBcM6JlXsSjAgWwZA==
+"@signalsafe/simulator-core@0.7.4":
+  version "0.7.4"
+  resolved "https://registry.npmjs.org/@signalsafe/simulator-core/-/simulator-core-0.7.4.tgz#c2f37773707fff8e393a088ff3c369996d769d19"
+  integrity sha512-t0/6rBsCl07/Ps6P/JRnEzQLGaK/Yx2LfWlxQFYCHIuI8ibpWBuH+t1ATPpE7nTKmqySZemgRiIaGZxrlZEs3w==
+  dependencies:
+    "@signalsafe/tree-spec" "^0.4.1"
+    zod "^4.6.7"
+
+"@signalsafe/simulator-theme-bootstrap@0.13.6":
+  version "0.13.6"
+  resolved "https://registry.npmjs.org/@signalsafe/simulator-theme-bootstrap/-/simulator-theme-bootstrap-0.13.6.tgz#0f8c18dc7840d4b951893eb8958d89cbd338b3a5"
+  integrity sha512-gjrNfoyCiHPTlFvA4EHJlvlWPBbVldRGObom3jHTkbew+VGoyuz3KmiQg2t98jxtZK7NE2yRfcEkgFnuzGzZdg==
 
 "@signalsafe/tree-spec@^0.4.1":
   version "0.4.5"

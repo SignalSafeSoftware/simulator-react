@@ -1,10 +1,11 @@
+import { createWithAct } from './reactTestRenderer.js';
 import type { ReactTestRendererJSON } from 'react-test-renderer';
 import { simulatorEnglish } from '../src/i18n/catalog.js';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import SimulatorErrorBoundary from '../src/SimulatorErrorBoundary';
 import UnsupportedScreenFallback from '../src/UnsupportedScreenFallback';
-import { TestRenderer, renderWithAct } from './reactTestRenderer';
+import { renderWithAct } from './reactTestRenderer';
 function flattenText(node: ReactTestRendererJSON | ReactTestRendererJSON[] | null): string {
     if (node == null) return '';
     if (Array.isArray(node)) return node.map((child) => flattenText(child)).join('');
@@ -44,7 +45,7 @@ describe('learner-safe simulator errors', () => {
         renderer.unmount();
     });
     it('UnsupportedScreenFallback hides app/screen ids by default', () => {
-        const renderer = TestRenderer.create(
+        const renderer = createWithAct(
             React.createElement(UnsupportedScreenFallback, {
                 app: 'phone',
                 screen: 'secret_internal_screen',
@@ -56,7 +57,7 @@ describe('learner-safe simulator errors', () => {
         expect(text).not.toContain('App:');
     });
     it('UnsupportedScreenFallback shows app/screen when showDiagnostics is true', () => {
-        const renderer = TestRenderer.create(
+        const renderer = createWithAct(
             React.createElement(UnsupportedScreenFallback, {
                 app: 'phone',
                 screen: 'mystery',

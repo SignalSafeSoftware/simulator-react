@@ -16,6 +16,10 @@ status statements apply to that earlier snapshot.
 
 ### Current state
 
+## Unpublished 0.22.2 peer candidate — 2026-11-29
+
+The current source preserves the DeliveryPlus installed published runtime baseline and qualifies React 18.3.1 and 19.3.1. New lower dependencies use the already-consumed core 0.7.4, simulator theme 0.13.6 and editor theme 0.3.9 where applicable. Local sealed archives, not registry repins, identify this review cohort. Older dated release receipts below retain their original versions and publication context. No push, publication or deployment is implied.
+
 ## Published registry release — 0.22.0 (2026-11-15)
 
 The immutable `v0.22.0` [tag workflow](https://github.com/SignalSafeSoftware/simulator-react/actions/runs/43798458919) passed all gates and publication. The actual npm archive's SHA-512 integrity was verified and all 732 files match the reviewed release artifact. Archive SHA-256: `69f3212196f2e3034ffc7fdb052cf909acc253ac70f0c80f08d47b6d08947863`; release commit `e5ba9f44fb68003d075a1235aa95d6c7dc839e0d`. The genuine lock adopts core 0.7.3, theme 0.13.5 and TreeSpec 0.4.5 without local aliases. All 883 tests pass with 100% executable-source coverage, alongside strict source/test types, lint/modules, formatting, build, cycle/duplication and packed-consumer checks.

@@ -1,10 +1,9 @@
+import { createWithAct } from './reactTestRenderer.js';
 import type { ReactTestRendererJSON } from 'react-test-renderer';
 import { simulatorEnglish } from '../src/i18n/catalog.js';
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import UnsupportedScreenFallback from '../src/UnsupportedScreenFallback';
-
-import { TestRenderer } from './reactTestRenderer';
 
 function flattenText(node: ReactTestRendererJSON | ReactTestRendererJSON[] | null): string {
     if (node == null) {
@@ -20,7 +19,7 @@ function flattenText(node: ReactTestRendererJSON | ReactTestRendererJSON[] | nul
 
 describe('UnsupportedScreenFallback', () => {
     it('renders learner-safe copy by default', () => {
-        const filled = TestRenderer.create(
+        const filled = createWithAct(
             React.createElement(UnsupportedScreenFallback, {
                 app: 'phone',
                 screen: 'mystery',
@@ -37,14 +36,14 @@ describe('UnsupportedScreenFallback', () => {
     });
 
     it('renders app and screen when showDiagnostics is true', () => {
-        const filled = TestRenderer.create(
+        const filled = createWithAct(
             React.createElement(UnsupportedScreenFallback, {
                 app: 'phone',
                 screen: 'mystery',
                 showDiagnostics: true,
             }),
         );
-        const empty = TestRenderer.create(
+        const empty = createWithAct(
             React.createElement(UnsupportedScreenFallback, {
                 app: 'email',
                 screen: '',

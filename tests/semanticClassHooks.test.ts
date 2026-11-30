@@ -495,7 +495,7 @@ describe('semantic simulator class hooks', () => {
         expect(findWithClass(renderer!.root, SIM_MESSAGES_BUBBLE_THEM)).toHaveProperty('props');
     });
     it('renders error and unsupported semantic classes', async () => {
-        function Boom(): JSX.Element {
+        function Boom(): React.ReactElement {
             throw new Error('boom');
         }
         await act(async () => {
