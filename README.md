@@ -5,6 +5,8 @@
 [![npm downloads per month](https://img.shields.io/npm/dm/@signalsafe/simulator-react?label=downloads%2Fmonth)](https://www.npmjs.com/package/@signalsafe/simulator-react)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/simulator-react/blob/main/LICENSE)
 
+Unpublished 0.22.2 peer candidate: Qualify React 18.3.1 and 19.3.1 with normal strict dependency resolution, owner types/builds and complete unchanged coverage gates. Shared runtime screens and theme output remain unchanged. Native form refs accept the React ref contract, element return types use ReactElement, and timeline refs initialize undefined explicitly. Tests mount/update renderers within act and exercise pending sends, missing Home data and settled mail details. Local review uses explicit sealed upstream archives; no publication, host repin or deployment is implied. Release-order lock generation follows upstream publication.
+
 [Repository](https://github.com/SignalSafeSoftware/simulator-react) · [Live shared device example](https://signalsafesoftware.github.io/simulator-device/) · [Package links and examples](docs/links.md)
 
 Source, registry releases and unpublished review artifacts are tracked separately. See [current summary](docs/current-state-summary.md), [changelog](CHANGELOG.md) and [coordinated release preparation](docs/release-2026-11-10.md). Publication status and installed host versions are tracked separately.

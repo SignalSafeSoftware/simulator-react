@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import type { Ref } from 'react';
 import { INPUT_TYPE_SEARCH } from '../../constants.js';
 import { ChevronRight, Save, Trash2 } from 'lucide-react';
 import { SIM_INPUT, SIM_BTN_OUTLINE } from '../../ui/styles/simulatorClasses.js';
@@ -35,7 +35,7 @@ export function FolderNameForm({
     onChange,
     onSubmit,
 }: Readonly<{
-    formRef: RefObject<HTMLFormElement>;
+    formRef: Ref<HTMLFormElement>;
     value: string;
     busy: boolean;
     onChange: (value: string) => void;

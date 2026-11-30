@@ -1,5 +1,6 @@
+import { createWithAct } from './reactTestRenderer.js';
 import React from 'react';
-import { act, create } from 'react-test-renderer';
+import { act } from 'react-test-renderer';
 import { expect, it, vi } from 'vitest';
 import { SimulatorCapabilitiesContext } from '../src/contract/capabilities';
 import EmailComposeView from '../src/views/email/EmailComposeView';
@@ -24,7 +25,7 @@ it('exposes blocked compose capabilities without attempting delivery', async () 
         React.createElement(EmailComposeView, { onSend: send, onCancel: vi.fn() }),
         React.createElement(MessagesNewThreadView, { onSend: send, onBack: vi.fn() }),
     ]) {
-        const view = create(
+        const view = createWithAct(
             React.createElement(
                 SimulatorCapabilitiesContext.Provider,
                 {
@@ -44,7 +45,7 @@ it('exposes blocked compose capabilities without attempting delivery', async () 
 });
 it('shows a safe generic error for a non-Error email rejection', async () => {
     const onCancel = vi.fn();
-    const view = create(
+    const view = createWithAct(
         React.createElement(EmailComposeView, {
             onSend: vi.fn().mockRejectedValue('internal'),
             onCancel,
@@ -57,7 +58,7 @@ it('shows a safe generic error for a non-Error email rejection', async () => {
     view.unmount();
 });
 it('shows a safe generic error for a non-Error message rejection', async () => {
-    const view = create(
+    const view = createWithAct(
         React.createElement(MessagesNewThreadView, {
             onSend: vi.fn().mockRejectedValue('internal'),
             onBack: vi.fn(),
@@ -83,13 +84,13 @@ it('renders connected, muted and reconnecting call states with safe durations', 
         onDigit: vi.fn(),
     };
     for (const phase of ['connected', 'reconnecting'] as const) {
-        const view = create(React.createElement(PhoneCallView, { ...props, phase }));
+        const view = createWithAct(React.createElement(PhoneCallView, { ...props, phase }));
         expect(view.root.findByType('output').children.join('')).not.toBe('');
         act(() => view.unmount());
     }
 });
 it('falls back to the profile icon when a thread avatar fails', () => {
-    const view = create(
+    const view = createWithAct(
         React.createElement(MessagesThreadListView, {
             threads: [{ id: 'one', preview: 'Hi', avatarUrl: '/broken.png' }],
             onSelectThread: vi.fn(),
@@ -105,7 +106,7 @@ it('routes a host screen override through the navigation observer', () => {
     );
     const dispatch = vi.fn();
     const onNavigationEvent = vi.fn();
-    const view = create(
+    const view = createWithAct(
         React.createElement(SimulatorWithSession, {
             state,
             dispatch,
@@ -183,7 +184,7 @@ it.each([false, true])('session handlers work with event reporting enabled=%s', 
         });
         return null;
     }
-    const view = create(React.createElement(Harness));
+    const view = createWithAct(React.createElement(Harness));
     if (!handlers) throw new Error('Handler harness did not mount');
     act(() => {
         handlers?.onToggleContactsPanel();
@@ -206,7 +207,7 @@ it.each([false, true])('session handlers work with event reporting enabled=%s', 
 it('keeps compose drafts controlled by the host', async () => {
     const { MessageComposeContext } = await import('../src/contract/messageComposeContract.js');
     const onChange = vi.fn();
-    const view = create(
+    const view = createWithAct(
         React.createElement(
             MessageComposeContext.Provider,
             {
@@ -228,7 +229,7 @@ it('keeps compose drafts controlled by the host', async () => {
 it('updates a dial draft from typed input and rejects submission when calling is unavailable', async () => {
     const { default: PhoneDialView } = await import('../src/views/phone/PhoneDialView.js');
     const onDial = vi.fn();
-    const view = create(
+    const view = createWithAct(
         React.createElement(
             SimulatorCapabilitiesContext.Provider,
             { value: { call: { state: 'unavailable', reason: 'Offline' } } },

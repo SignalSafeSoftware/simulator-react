@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { simulatorAnchorAttributes } from '../../contract/semanticAnchors.js';
 import {
     SIM_FLEX_COL,
@@ -33,7 +34,7 @@ function primaryNumber(contact: SimulatorSessionContact): string {
 export function renderPhoneContactList(
     filtered: SimulatorSessionContact[],
     open: (contact: SimulatorSessionContact) => void,
-): JSX.Element {
+): ReactElement {
     return (
         <div className={joinClasses(SIM_LIST_FLUSH_MOD, SIM_PHONE_CONTACT_LIST)}>
             {filtered.map((c) => (
@@ -106,7 +107,7 @@ export function renderPhoneContactList(
 export function renderCompactContactList(
     filtered: SimulatorSessionContact[],
     open: (contact: SimulatorSessionContact) => void,
-): JSX.Element {
+): ReactElement {
     return (
         <SimulatorList>
             {filtered.map((c) => (

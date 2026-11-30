@@ -1,14 +1,15 @@
+import { createWithAct } from './reactTestRenderer.js';
 import React from 'react';
 import { expect, it, vi } from 'vitest';
 import EmailMessageDetail from '../src/views/email/EmailMessageDetail.js';
-import { TestRenderer, act } from './reactTestRenderer.js';
+import { act } from './reactTestRenderer.js';
 
 it('dispatches supported email effects once without navigating', async () => {
     const onForward = vi.fn();
     const onDispose = vi.fn();
     const onBack = vi.fn();
     const onAction = vi.fn();
-    const renderer = TestRenderer.create(
+    const renderer = createWithAct(
         React.createElement(EmailMessageDetail, {
             message: {
                 from: 'sender@example.test',

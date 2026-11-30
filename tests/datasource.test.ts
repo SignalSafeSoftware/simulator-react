@@ -163,3 +163,33 @@ describe('JSON datasource conversion', () => {
         expect(() => fullDeviceToPayload(value)).toThrow('phone.voicemail.transcript');
     });
 });
+
+it.each(['omitted', 'empty', 'populated'] as const)(
+    'declares and returns normalized contacts for full-device %s input without changing its source',
+    (mode) => {
+        const input: SimulatorDevicePayload = {
+            entry_point: { app: 'phone', screen: 'contacts' },
+            ...(mode === 'omitted'
+                ? {}
+                : {
+                      contacts:
+                          mode === 'empty'
+                              ? []
+                              : [
+                                    {
+                                        id: 'contact',
+                                        display_name: 'Saved contact',
+                                        number: '+12025550123',
+                                    },
+                                ],
+                  }),
+        };
+        const before = structuredClone(input);
+        const contacts = fullDeviceToPayload(input).contacts;
+        expect(contacts).toHaveLength(mode === 'populated' ? 1 : 0);
+        expect(Array.isArray(contacts)).toBe(true);
+        if (mode === 'populated')
+            expect(contacts[0]).toMatchObject({ id: 'contact', displayName: 'Saved contact' });
+        expect(input).toEqual(before);
+    },
+);

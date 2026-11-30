@@ -1,5 +1,6 @@
+import { createWithAct } from './reactTestRenderer.js';
 import React from 'react';
-import { act, create } from 'react-test-renderer';
+import { act } from 'react-test-renderer';
 import { expect, it, vi } from 'vitest';
 import PhoneHistoryDetail from '../src/views/phone/PhoneHistoryDetail.js';
 import {
@@ -9,7 +10,7 @@ import {
 import SimulatorPhotoLocation from '../src/apps/photos/PhotoLocation.js';
 
 it('renders call media and labeled numbers inside the body without optional metadata', () => {
-    const view = create(
+    const view = createWithAct(
         React.createElement(PhoneHistoryDetail, {
             caller: 'Synthetic contact',
             number: '+12025550100',
@@ -58,7 +59,7 @@ it('inherits host adapters through nested providers and supplies an editable def
             ),
         });
     }
-    const view = create(
+    const view = createWithAct(
         React.createElement(SimulatorAppsProvider, {
             value: { formatDate: () => 'Host date' },
             children: React.createElement(SimulatorAppsProvider, {
@@ -77,14 +78,18 @@ it('renders zero coordinates and delegates maps only when a host supplies one', 
     const map = vi.fn((latitude: number, longitude: number) =>
         React.createElement('p', null, `${latitude},${longitude}`),
     );
-    const view = create(
+    const view = createWithAct(
         React.createElement(SimulatorAppsProvider, {
             value: { renderPhotoMap: map },
             children: React.createElement(SimulatorPhotoLocation, { latitude: 0, longitude: 0 }),
         }),
     );
     expect(map).toHaveBeenCalledWith(0, 0);
-    view.update(React.createElement(SimulatorPhotoLocation, { latitude: null, longitude: null }));
+    act(() =>
+        view.update(
+            React.createElement(SimulatorPhotoLocation, { latitude: null, longitude: null }),
+        ),
+    );
     expect(JSON.stringify(view.toJSON())).toContain('No location recorded');
     view.unmount();
 });

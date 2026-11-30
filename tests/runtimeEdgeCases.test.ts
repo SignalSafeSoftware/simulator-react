@@ -1,5 +1,6 @@
+import { createWithAct } from './reactTestRenderer.js';
 import React from 'react';
-import { act, create } from 'react-test-renderer';
+import { act } from 'react-test-renderer';
 import { describe, expect, it, vi } from 'vitest';
 import { validateDeviceJson } from '@signalsafe/simulator-core/validateDeviceJson';
 import { createTranslator } from '../src/i18n/catalog';
@@ -88,7 +89,7 @@ it.each(['phone', 'email', 'address'] as const)(
             { id: 'one', label: 'Home', value: '123' },
             { id: 'two', label: 'Work', value: '456' },
         ];
-        const view = create(
+        const view = createWithAct(
             React.createElement(ContactValuesEditor, {
                 kind,
                 values,
@@ -129,7 +130,7 @@ it.each(['phone', 'email', 'address'] as const)(
 it('opens the photo chooser and reports selection, status and validation errors', () => {
     const click = vi.fn();
     const onSelect = vi.fn();
-    const view = create(
+    const view = createWithAct(
         React.createElement(ContactPhotoControls, {
             onSelect,
             onRemove: vi.fn(),
@@ -155,7 +156,7 @@ it('opens the photo chooser and reports selection, status and validation errors'
 
 it('delegates contact number editing and disables saving controls', () => {
     const onNumberChange = vi.fn();
-    const view = create(
+    const view = createWithAct(
         React.createElement(PhoneContactEditor, {
             number: '',
             onNumberChange,
@@ -174,11 +175,13 @@ it('delegates contact number editing and disables saving controls', () => {
 
 it('renders actionable tiles, optional history content and pagination states', () => {
     const onClick = vi.fn();
-    const tile = create(React.createElement(SimulatorScreenTile, { label: 'Open', onClick }));
+    const tile = createWithAct(
+        React.createElement(SimulatorScreenTile, { label: 'Open', onClick }),
+    );
     act(() => tile.root.findByType('button').props.onClick());
     expect(onClick).toHaveBeenCalledOnce();
     tile.unmount();
-    const detail = create(
+    const detail = createWithAct(
         React.createElement(PhoneHistoryDetail, {
             caller: 'Ada',
             timestamp: 'Now',
@@ -198,7 +201,7 @@ it('renders actionable tiles, optional history content and pagination states', (
         { hasMore: true, loading: true },
         { hasMore: true, disabled: true },
     ]) {
-        const view = create(
+        const view = createWithAct(
             React.createElement(PhoneHistoryPagination, {
                 loading: false,
                 ...props,
@@ -211,19 +214,21 @@ it('renders actionable tiles, optional history content and pagination states', (
 });
 
 it('renders a dialog and supplies default empty text without intercepting non-Enter keys', () => {
-    const dialog = create(
+    const dialog = createWithAct(
         React.createElement(SimulatorDialog, { open: true, children: 'Content' }),
     );
     const preventCancel = vi.fn();
     act(() => dialog.root.findByType('dialog').props.onCancel({ preventDefault: preventCancel }));
     expect(preventCancel).toHaveBeenCalledOnce();
     dialog.unmount();
-    const list = create(React.createElement(SimulatorListGroup, { search: null, empty: true }));
+    const list = createWithAct(
+        React.createElement(SimulatorListGroup, { search: null, empty: true }),
+    );
     expect(list.root.findByType('p').children.length).toBeGreaterThan(0);
     list.unmount();
     const submit = vi.fn();
     const preventDefault = vi.fn();
-    const search = create(
+    const search = createWithAct(
         React.createElement(SimulatorSearchInput, {
             value: '',
             onChange: vi.fn(),

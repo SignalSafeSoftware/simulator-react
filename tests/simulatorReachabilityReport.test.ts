@@ -1,9 +1,10 @@
+import { createWithAct } from './reactTestRenderer.js';
 import type { ReactTestRendererJSON, ReactTestRenderer } from 'react-test-renderer';
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import SimulatorReachabilityReport from '../src/developer-tools/SimulatorReachabilityReport.js';
 
-import { TestRenderer, act } from './reactTestRenderer';
+import { act } from './reactTestRenderer';
 
 function flattenText(node: ReactTestRendererJSON | ReactTestRendererJSON[] | null): string {
     if (node == null) {
@@ -19,7 +20,7 @@ function flattenText(node: ReactTestRendererJSON | ReactTestRendererJSON[] | nul
 
 describe('SimulatorReachabilityReport', () => {
     it('formats unreachable screen values without object default stringification', () => {
-        const renderer = TestRenderer.create(
+        const renderer = createWithAct(
             React.createElement(SimulatorReachabilityReport, {
                 defaultExpanded: true,
                 report: {
@@ -61,7 +62,7 @@ describe('SimulatorReachabilityReport', () => {
         let renderer: ReactTestRenderer | null = null;
 
         await act(async () => {
-            renderer = TestRenderer.create(
+            renderer = createWithAct(
                 React.createElement(SimulatorReachabilityReport, {
                     defaultExpanded: false,
                     report: {
@@ -120,7 +121,7 @@ describe('SimulatorReachabilityReport', () => {
         circular.self = circular;
         const jsonUndefined = { toJSON: () => undefined };
 
-        const renderer = TestRenderer.create(
+        const renderer = createWithAct(
             React.createElement(SimulatorReachabilityReport, {
                 className: 'custom-report',
                 defaultExpanded: true,
