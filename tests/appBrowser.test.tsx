@@ -255,6 +255,18 @@ describe('buildBrowserDocument', () => {
         expect(html).toContain('"pageId":"page"');
     });
 
+    it('preserves body styles while removing nested raw-text closing delimiters', () => {
+        const html = build(
+            '<p>body</p><style id="body-style">.body::after{content:"</</stylestyle>"}</style>',
+        );
+        const parsed = new DOMParser().parseFromString(html, 'text/html');
+        expect(parsed.body.querySelector('#body-style')?.textContent).toBe(
+            '.body::after{content:">"}',
+        );
+        expect(parsed.body.querySelectorAll('p')).toHaveLength(1);
+        expect(parsed.body.querySelectorAll('script')).toHaveLength(1);
+    });
+
     it('removes nested style-close sequences that would reassemble after one pass', () => {
         const html = build('', 'a{}</</stylestyle><script>x</script>');
         expect(html).not.toContain('a{}</style');
