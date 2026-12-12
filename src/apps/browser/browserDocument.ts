@@ -3,6 +3,7 @@ import {
     BROWSER_ACTION_VERSION,
 } from '@signalsafe/simulator-core/apps/browserProtocol';
 import { createSimulatorId } from '@signalsafe/simulator-core/apps/id';
+import type { BrowserBridgeConfig } from './browserBridge.js';
 import { browserBridgeSource } from './browserBridge.js';
 
 export const defaultBrowserCss = `:root{font:14px system-ui;color:var(--simulator-text,#263b35);background:var(--simulator-bg,#fcfdf9)}*{box-sizing:border-box}body{margin:0;padding:16px;overflow-wrap:anywhere}h1{font-size:1.5rem}input,textarea,select,button{font:inherit;padding:11px 13px;border:1px solid var(--simulator-input-border,#dfe7d7);border-radius:10px;max-width:100%;background:var(--simulator-input-bg,#f3f6ee);color:inherit;min-height:40px}label{display:block;margin:12px 0;font-weight:600}input,textarea{display:block;width:100%;margin-top:6px}button{cursor:pointer;border-radius:12px;background:var(--simulator-accent,#285b4e);color:var(--simulator-phone-dialer-call-color,#fff)}a{color:var(--simulator-accent,#285b4e)}img{max-width:100%;height:auto}:focus-visible{outline:3px solid var(--simulator-accent,#285b4e);outline-offset:2px}`;
@@ -68,22 +69,40 @@ export function buildBrowserDocument(
     const document = new DOMParser().parseFromString(html, 'text/html');
     sanitizeDocument(document);
     const nonce = createSimulatorId().replaceAll('-', '');
-    const config = JSON.stringify({
+    const config: BrowserBridgeConfig = {
         pageId,
         session,
         parentOrigin,
         type: BROWSER_ACTION_TYPE,
         version: BROWSER_ACTION_VERSION,
-    }).replaceAll('<', String.raw`\u003c`);
+    };
     const bridge = browserBridgeSource(config);
     const safeCss = stripStyleClose(css);
-    return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; connect-src 'none'; base-uri 'none'"><style>${themeCss}\n${defaultBrowserCss}\n${safeCss}</style>${Array.from(
-        document.head.querySelectorAll('style'),
-    )
-        .map((style) => style.outerHTML)
-        .join(
-            '',
-        )}</head><body>${document.body.innerHTML}<script nonce="${nonce}">${bridge}</script></body></html>`;
+    const output = document.implementation.createHTMLDocument('');
+    const charset = output.createElement('meta');
+    charset.setAttribute('charset', 'utf-8');
+    const policy = output.createElement('meta');
+    policy.setAttribute('http-equiv', 'Content-Security-Policy');
+    policy.setAttribute(
+        'content',
+        `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; connect-src 'none'; base-uri 'none'`,
+    );
+    const style = output.createElement('style');
+    style.textContent = stripStyleClose(`${themeCss}\n${defaultBrowserCss}\n${safeCss}`);
+    output.head.replaceChildren(charset, policy, style);
+    for (const authoredStyle of document.head.querySelectorAll('style')) {
+        authoredStyle.textContent = stripStyleClose(authoredStyle.textContent);
+        output.head.append(authoredStyle);
+    }
+    for (const authoredStyle of document.body.querySelectorAll('style')) {
+        authoredStyle.textContent = stripStyleClose(authoredStyle.textContent);
+    }
+    output.body.replaceChildren(...Array.from(document.body.childNodes));
+    const script = output.createElement('script');
+    script.setAttribute('nonce', nonce);
+    script.textContent = bridge;
+    output.body.append(script);
+    return '<!doctype html>' + output.documentElement.outerHTML;
 }
 
 /** Escape authored text and attributes before composing sandbox markup. */

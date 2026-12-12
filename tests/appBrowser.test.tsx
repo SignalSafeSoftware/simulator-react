@@ -183,9 +183,7 @@ describe('installBrowserBridge', () => {
     it('runs as serialized sandbox script text', () => {
         dispose();
         // eslint-disable-next-line no-new-func -- evaluates the sandbox script as the iframe would
-        const stop = new Function(
-            `return ${browserBridgeSource(JSON.stringify(config))}`,
-        )() as () => void;
+        const stop = new Function(`return ${browserBridgeSource(config)}`)() as () => void;
         mount(
             '<form id="f" data-simulator-action="save"><input name="a" value="1" data-simulator-capture="true"></form>',
         );
@@ -257,10 +255,38 @@ describe('buildBrowserDocument', () => {
         expect(html).toContain('"pageId":"page"');
     });
 
+    it('preserves body styles while removing nested raw-text closing delimiters', () => {
+        const html = build(
+            '<p>body</p><style id="body-style">.body::after{content:"</</stylestyle>"}</style>',
+        );
+        const parsed = new DOMParser().parseFromString(html, 'text/html');
+        expect(parsed.body.querySelector('#body-style')?.textContent).toBe(
+            '.body::after{content:">"}',
+        );
+        expect(parsed.body.querySelectorAll('p')).toHaveLength(1);
+        expect(parsed.body.querySelectorAll('script')).toHaveLength(1);
+    });
+
     it('removes nested style-close sequences that would reassemble after one pass', () => {
         const html = build('', 'a{}</</stylestyle><script>x</script>');
         expect(html).not.toContain('a{}</style');
         expect(html).toContain('a{}><script>x</script></style>');
+    });
+
+    it('keeps theme CSS and bridge data inside their raw-text elements', () => {
+        const source = buildBrowserDocument(
+            '<p>safe</p>',
+            '',
+            '</script><p>data</p>',
+            's',
+            'https://host.test',
+            '</style><p id="escaped">text</p>',
+        );
+        const parsed = new DOMParser().parseFromString(source, 'text/html');
+        expect(parsed.querySelector('#escaped')).toBeNull();
+        expect(parsed.querySelectorAll('script')).toHaveLength(1);
+        expect(parsed.body.querySelectorAll('p')).toHaveLength(1);
+        expect(parsed.querySelector('script')?.textContent).toContain('\\u003c/script>');
     });
 
     it('escapes angle brackets in bridge configuration', () => {
