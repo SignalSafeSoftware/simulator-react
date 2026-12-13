@@ -30,11 +30,17 @@ jobs:
               with:
                   node-version: ${{ matrix.node-version }}
 
+            - name: Use reviewed npm advisory client
+              run: npm install --global --ignore-scripts npm@11.21.2
+
             - name: Enable Yarn
               run: corepack enable
 
             - name: Install dependencies
-              run: yarn install --frozen-lockfile
+              run: yarn install --frozen-lockfile --ignore-scripts
+
+            - name: Audit complete frozen dependency inventory
+              run: npm run audit:dependencies
 
             - name: Lint
               run: yarn lint
@@ -51,11 +57,11 @@ jobs:
             - name: Duplicated code
               run: yarn check:duplication
 
-            - name: Typecheck
-              run: yarn typecheck
-
             - name: Build
               run: yarn build
+
+            - name: Typecheck
+              run: yarn typecheck
 
     tests:
         timeout-minutes: 30
@@ -76,7 +82,10 @@ jobs:
               run: corepack enable
 
             - name: Install dependencies
-              run: yarn install --frozen-lockfile
+              run: yarn install --frozen-lockfile --ignore-scripts
+
+            - name: Build owned package artifacts
+              run: yarn build
 
             - name: Test with coverage
               run: yarn test:coverage
@@ -91,9 +100,10 @@ jobs:
     scan:
         timeout-minutes: 30
         name: SonarCloud scan
-        needs: tests
-        if: |
-            github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        needs: [checks, tests]
+        if: >-
+            ${{ !cancelled() &&
+            (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
         runs-on: ubuntu-latest
         permissions:
             contents: read
@@ -101,6 +111,12 @@ jobs:
         env:
             SONAR_TOKEN: ${{ secrets.PACKAGES_SONAR_TOKEN }}
         steps:
+            - name: Require checks and complete dependency audit
+              if: needs.checks.result != 'success' || needs.tests.result != 'success'
+              run: |
+                  echo "::error::Checks, full dependency audits and tests must succeed."
+                  exit 1
+
             - uses: actions/checkout@v7
               with:
                   fetch-depth: 0
@@ -113,7 +129,10 @@ jobs:
               run: corepack enable
 
             - name: Install dependencies
-              run: yarn install --frozen-lockfile
+              run: yarn install --frozen-lockfile --ignore-scripts
+
+            - name: Build owned package artifacts
+              run: yarn build
 
             - name: Test with coverage
               run: yarn test:coverage
@@ -124,21 +143,9 @@ jobs:
                   grep '^SF:src/' coverage/lcov.info
 
             - name: SonarCloud scan
-              uses: SonarSource/sonarqube-scan-action@59202af334b4ba7b5db01b701b8e79f8b3bef0f4 # v8.5.0
+              uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
               env:
                   SONAR_TOKEN: ${{ secrets.PACKAGES_SONAR_TOKEN }}
-
-            - name: Report SonarCloud new-code issues
-              if: always()
-              run: |
-                  url=$(grep '^ceTaskUrl=' .scannerwork/report-task.txt | cut -d= -f2-)
-                  for attempt in $(seq 1 24); do
-                      status=$(curl -sS -u "$SONAR_TOKEN:" "$url" | jq -r '.task.status // empty')
-                      case "$status" in PENDING|IN_PROGRESS|"") sleep 5 ;; *) break ;; esac
-                  done
-                  echo "task status: $status"
-                  response=$(curl -sS -u "$SONAR_TOKEN:" "https://sonarcloud.io/api/issues/search?organization=signalsafesoftware&componentKeys=signalsafe-package-simulator-react&branch=main&inNewCodePeriod=true&resolved=false&ps=100")
-                  echo "$response" | jq -r '(.errors // [] | map(.msg)[]), "total: \(.total)", (.issues[]? | "\(.severity) \(.type) \(.rule) \(.component | sub("^[^:]*:";"")):\(.line // 0) \(.message)")'
 
             - name: Sonar PR comment
               if: github.event_name == 'pull_request'
@@ -173,7 +180,7 @@ jobs:
               run: corepack enable
 
             - name: Install dependencies
-              run: yarn install --frozen-lockfile
+              run: yarn install --frozen-lockfile --ignore-scripts
 
             - name: Smoke-test packed artifact
               run: yarn smoke:package
@@ -198,7 +205,7 @@ jobs:
                   corepack enable
                   mkdir -p "$RUNNER_TEMP/runtime-artifacts"
                   for directory in package; do
-                    (cd "$directory" && yarn install --frozen-lockfile && yarn build && npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/runtime-artifacts")
+                    (cd "$directory" && yarn install --frozen-lockfile --ignore-scripts && yarn build && npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/runtime-artifacts")
                   done
             - uses: actions/setup-node@v7
               with:
@@ -239,7 +246,7 @@ jobs:
               run: corepack enable
 
             - name: Install dependencies
-              run: yarn install --frozen-lockfile
+              run: yarn install --frozen-lockfile --ignore-scripts
 
             - name: Verify artifact before publish
               run: yarn check:release && yarn smoke:package

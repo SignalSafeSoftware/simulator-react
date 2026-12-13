@@ -56,3 +56,59 @@ OIDC credentials. A successful tagged OIDC publication was verified during the
 November 2026 migration. npm publishing jobs do not read `NPM_TOKEN` or
 `NODE_AUTH_TOKEN` secrets. Keep registry-install credentials separate from
 publishing and never restore a permanent publish token as a fallback.
+
+## Complete frozen dependency inventory
+
+The existing required `Checks (Node 22)` and `Checks (Node 24)` contexts run
+`npm run audit:dependencies` using npm 11.21.2. Yarn remains the installation and
+resolution authority. The audit builds a disposable npm advisory inventory from
+every unique package/version in the committed Yarn lock, including development
+tools, aliases and optional binaries for other platforms. The virtual inventory
+is not an installed dependency topology or another application lockfile.
+Informational and higher advisories fail the check. Empty/malformed input,
+untrusted or mismatched tarball identities, registry/process failures and
+interrupted scans also fail verification. The separately pinned Madge 8.0.0
+cycle-check tool requires review of its own resolved lock.
+
+The required `SonarCloud scan` analyzes owned runtime and production build tools,
+the shipped authoring example and workflows. Test support, type tests, Vitest
+configuration and packed/runtime consumer harnesses are classified as tests.
+Fresh lcov includes production build tools; the existing 100% line, statement,
+branch and function requirements remain enforced for `src/**`. The scanner
+waits for the configured quality gate and retains the existing fork guard.
+The obsolete reporting step that queried `main` for every PR was removed;
+final branch/PR findings and hotspots still require explicit review.
+
+## December 2026 remediation and contextual risks
+
+The development dependency jsdom moves from 31.0.1 to the supported exact parent
+31.2.0, selecting Undici 8.14.1 instead of 8.13.1. This includes Undici's
+[security fixes](https://github.com/nodejs/undici/releases/tag/v8.14.1).
+These test tools require Node 22.22.2 or newer on the Node 22 CI cohort and
+24.15.0 or newer on Node 24. The package's published Node 19+ runtime contract
+is unchanged and is verified separately using installed production artifacts.
+
+Picomatch 4.0.7 remains in Vite/Vitest development tooling. The active
+[CVE-2026-138148](https://github.com/advisories/GHSA-xf29-59h2-f9gj)
+concerns glob exclusions used as resource-access controls; no fixed release is
+identified. Installed Vite 8.3.8 really does compile `server.fs.deny` with
+Picomatch into `fsDenyGlob`, which `isFileLoadingAllowed` consults. This must not
+be classified as safe merely because the dependency is a development tool.
+This repository has no Vite application/gallery configuration or development
+server command. Its normal build uses TypeScript and the ESM import fixer;
+Vitest uses checked-in discovery/coverage globs. Runtime package source does not
+import Vite or Picomatch, and the installed production graph is verified
+separately. Review any actual gallery or host development-server exposure in
+its owning repository; this evidence does not establish those hosts are safe.
+
+The separate [CVE-2026-112366](https://github.com/advisories/GHSA-fc5q-39xc-vjpf)
+was withdrawn. Keep that status separate from the active exclusion issue.
+No platform disposition or user risk acceptance is implied by this document.
+An npm audit with zero advisories does not settle these separate Sonar findings.
+
+The supplied baseline code inventory contains zero code issues; its hotspot
+endpoint returned HTTP 404 and remains unknown. Fresh configured Sonar code,
+hotspot and dependency analysis of the final revision remains a completion
+requirement. No license allow/deny policy or malicious-package service is
+configured here. Registry license metadata is inventory evidence, not legal
+clearance or complete malicious-package detection.
