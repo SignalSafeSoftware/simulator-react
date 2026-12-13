@@ -637,7 +637,7 @@
     },
     "scripts": {
         "build": "npm run check:artifacts && node scripts/clean-dist.mjs && tsc -p tsconfig.build.json && tsx ./scripts/fix-node-esm-relative-imports.ts dist",
-        "lint": "npm run check:modules && oxlint src tests --deny-warnings",
+        "lint": "npm run check:modules && oxlint src tests scripts/audit-dependencies.mjs scripts/check-module-boundaries.mjs scripts/check-package-artifacts.mjs scripts/clean-dist.mjs scripts/fix-node-esm-relative-imports.ts vitest.config.ts --deny-warnings",
         "typecheck": "tsc --noEmit && npm run typecheck:tests",
         "publish:dry-run": "npm publish --dry-run",
         "smoke:package": "node scripts/smoke-package.mjs",
@@ -652,7 +652,8 @@
         "check:artifacts": "node scripts/check-package-artifacts.mjs",
         "check:release": "node scripts/check-package-artifacts.mjs --release",
         "check:cycles": "npx --yes madge@8.0.0 --circular --extensions ts,tsx --ts-config tsconfig.json src",
-        "check:duplication": "jscpd src --min-lines 8 --min-tokens 70 --threshold 0 --reporters console --silent"
+        "check:duplication": "jscpd src --min-lines 8 --min-tokens 70 --threshold 0 --reporters console --silent",
+        "audit:dependencies": "node scripts/audit-dependencies.mjs"
     },
     "dependencies": {
         "@signalsafe/simulator-core": "0.7.4",
@@ -674,7 +675,7 @@
         "@types/react-test-renderer": "^18.3.0",
         "@vitest/coverage-v8": "^5.0.1",
         "jscpd": "^5.4.0",
-        "jsdom": "^31.0.1",
+        "jsdom": "31.2.0",
         "oxfmt": "0.82.0",
         "oxlint": "1.96.0",
         "react": "^18.3.1",
@@ -684,7 +685,9 @@
         "typescript": "^7.0.2",
         "vite": "^8.3.0",
         "vitest": "^5.0.1",
-        "@signalsafe/simulator-theme-bootstrap": "0.13.6"
+        "@signalsafe/simulator-theme-bootstrap": "0.13.6",
+        "@yarnpkg/lockfile": "1.1.0",
+        "semver": "7.8.6"
     },
     "peerDependenciesMeta": {
         "@signalsafe/simulator-theme-bootstrap": {

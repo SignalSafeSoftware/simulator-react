@@ -27,13 +27,23 @@ export default defineConfig({
     test: {
         environment: 'node',
         setupFiles: ['tests/support/setupDom.ts'],
-        include: ['tests/**/*.test.{ts,tsx}'],
+        include: ['tests/**/*.test.{ts,tsx,mjs}'],
         coverage: {
             provider: 'v8',
-            thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },
-            include: ['src/**'],
+            thresholds: {
+                'src/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
+            },
+            include: [
+                'src/**',
+                'scripts/audit-dependencies.mjs',
+                'scripts/check-module-boundaries.mjs',
+                'scripts/check-package-artifacts.mjs',
+                'scripts/clean-dist.mjs',
+                'scripts/fix-node-esm-relative-imports.ts',
+                'docs/examples/**/*.ts',
+            ],
             exclude: ['src/**/*.d.ts'],
-            reporter: ['text', 'lcov'],
+            reporter: ['text', 'json-summary', 'lcov'],
             reportsDirectory: 'coverage',
         },
     },
