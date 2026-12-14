@@ -1,0 +1,24 @@
+{
+  "reports": [
+    "coverage/lcov.info",
+    "coverage/configuration.lcov",
+    "coverage/sonar-policy.xml"
+  ],
+  "nonExecutable": {
+    "src/apps/mail/mailShared.ts": "Mail presentation aliases are declared entirely with import type and export type; no executable statements.",
+    "src/contract/hostContractTypes.ts": "Host callback contract is an export type alias with only type imports; no executable statements.",
+    "src/contract/scriptedConversationClock.ts": "The scripted clock contract contains interface declarations only; it owns no clock implementation.",
+    "src/contract/sessionHostProps.ts": "Host composition contract contains interfaces and type-only imports; no authored executable statements.",
+    "src/screenRegistry/types.ts": "Registry interfaces/type aliases have no authored executable statements; retained static type-reference imports have no coverage counters.",
+    "src/types/authoredPhoneCalls.ts": "Authored phone field contracts contain interfaces and type-only imports; no executable statements.",
+    "src/types/shapes.ts": "Shared presentation shape interfaces and type aliases contain no authored executable statements.",
+    "src/views/contacts/contactsViewRoles.ts": "Contact view role interfaces and type-only imports declare contracts without executable statements.",
+    "src/views/phone/phoneCallViewRoles.ts": "Phone call role interfaces and type-only imports declare contracts without executable statements."
+  },
+  "testHarnesses": {
+    "scripts/smoke-package.mjs": "Packed artifact integration-test entrypoint declares public export, SSR and typecheck probes; implementation lives in covered smoke helpers.",
+    "type-tests/fullDevicePayload.ts": "Compile-only TypeScript consumer contract test verifies assignability and expected type errors; not a shipped runtime implementation.",
+    "type-tests/datasource.ts": "Compile-only TypeScript consumer contract test verifies assignability and expected type errors; not a shipped runtime implementation.",
+    "type-tests/simulatorApp.ts": "Compile-only TypeScript consumer contract test verifies assignability and expected type errors; not a shipped runtime implementation."
+  }
+}

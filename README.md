@@ -253,7 +253,17 @@ Use the owner subpaths listed in `package.json` for all app/runtime UI. Undeclar
 
 ```bash
 yarn test
+yarn test:coverage
 ```
+
+The coverage command requires 100% for every eligible authored runtime, build,
+verification helper and example file. It also runs a native Node configuration
+contract because Vitest excludes its own configuration from instrumentation.
+CI independently covers the shared Sonar verifier and imports all three raw
+reports. `sonar-coverage.json` reconciles tracked executable files with those
+reports and Sonar source ownership; it records exact type-only modules and the
+packed integration-test entrypoint separately. Missing files, empty executable
+records, uncovered conditions or unavailable provider inventories block completion.
 
 ## Boundaries
 

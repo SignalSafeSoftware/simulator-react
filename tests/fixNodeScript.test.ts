@@ -57,9 +57,10 @@ describe('ESM import fixer script', () => {
         mkdirSync(indexDir, { recursive: true });
         writeFileSync(path.join(indexDir, 'index.js'), 'export const value = 1;\n');
         writeFileSync(path.join(dir, 'helper.js'), 'export const helper = 1;\n');
+        writeFileSync(path.join(dir, 'ignored.txt'), 'not an executable artifact');
         writeFileSync(
             path.join(dir, 'entry.js'),
-            'import { helper } from "./helper";\nimport "./utils";\nconsole.log(helper);\n',
+            'import { helper } from "./helper";\nimport "./utils";\nimport "./helper.js";\nimport "./absent";\nconsole.log(helper);\n',
         );
         writeFileSync(path.join(nestedDir, 'types.d.ts'), 'export * from "../helper";\n');
         const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -69,6 +70,8 @@ describe('ESM import fixer script', () => {
         const updatedTypes = readFileSync(path.join(nestedDir, 'types.d.ts'), 'utf8');
         expect(updatedEntry).toContain('./helper.js');
         expect(updatedEntry).toContain('./utils/index.js');
+        expect(updatedEntry).toContain('import "./helper.js";');
+        expect(updatedEntry).toContain('import "./absent";');
         expect(updatedTypes).toContain('../helper.js');
         expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('updated 2 file(s)'));
         process.argv = ['node', 'fix-node-esm-relative-imports.ts'];
@@ -76,6 +79,8 @@ describe('ESM import fixer script', () => {
             'Usage: tsx scripts/fix-node-esm-relative-imports.ts <dist-dir>',
         );
         process.argv = ['node', 'fix-node-esm-relative-imports.ts', 'does-not-exist'];
+        await expect(importFixNodeScript()).rejects.toThrow('Target dist directory does not exist');
+        process.argv = ['node', 'fix-node-esm-relative-imports.ts', path.join(dir, 'helper.js')];
         await expect(importFixNodeScript()).rejects.toThrow('Target dist directory does not exist');
         rmSync(dir, { recursive: true, force: true });
     });

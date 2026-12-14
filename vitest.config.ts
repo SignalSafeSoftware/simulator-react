@@ -31,7 +31,11 @@ export default defineConfig({
         coverage: {
             provider: 'v8',
             thresholds: {
-                'src/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
+                perFile: true,
+                statements: 100,
+                branches: 100,
+                functions: 100,
+                lines: 100,
             },
             include: [
                 'src/**',
@@ -40,6 +44,10 @@ export default defineConfig({
                 'scripts/check-package-artifacts.mjs',
                 'scripts/clean-dist.mjs',
                 'scripts/fix-node-esm-relative-imports.ts',
+                'scripts/smoke-package-lib.mjs',
+                'scripts/smoke-package-checks.mjs',
+                'scripts/prepare-runtime-consumer.mjs',
+                'scripts/copy-runtime-artifacts.mjs',
                 'docs/examples/**/*.ts',
             ],
             exclude: ['src/**/*.d.ts'],

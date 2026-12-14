@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({ spawn: vi.fn() }));
@@ -71,5 +72,28 @@ describe('complete committed dependency audit', () => {
         expect(() => auditDependencies('/tool/npm-cli.js')).toThrow('must complete');
         state.spawn.mockReturnValue({ status: null, signal: null });
         expect(() => auditDependencies('/tool/npm-cli.js')).toThrow(assert.AssertionError);
+    });
+    it('runs the actual CLI guard and preserves its advisory failure status', async () => {
+        const originalArguments = process.argv;
+        const originalCode = process.exitCode;
+        vi.stubEnv('npm_execpath', '/tool/npm-cli.js');
+        try {
+            process.argv = [];
+            vi.resetModules();
+            await import('../scripts/audit-dependencies.mjs');
+            expect(process.exitCode).toBe(originalCode);
+            process.argv = [
+                process.execPath,
+                fileURLToPath(new URL('../scripts/audit-dependencies.mjs', import.meta.url)),
+            ];
+            state.spawn.mockReturnValue({ status: 7, signal: null });
+            vi.resetModules();
+            await import('../scripts/audit-dependencies.mjs');
+            expect(process.exitCode).toBe(7);
+        } finally {
+            process.argv = originalArguments;
+            process.exitCode = originalCode;
+            vi.unstubAllEnvs();
+        }
     });
 });
