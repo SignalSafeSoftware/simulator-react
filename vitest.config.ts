@@ -48,6 +48,7 @@ export default defineConfig({
                 'scripts/smoke-package-checks.mjs',
                 'scripts/prepare-runtime-consumer.mjs',
                 'scripts/copy-runtime-artifacts.mjs',
+                'scripts/runtime-artifact-paths.mjs',
                 'docs/examples/**/*.ts',
             ],
             exclude: ['src/**/*.d.ts'],

@@ -25,6 +25,7 @@ test('the owning suite enforces source boundaries and complete authored coverage
         'scripts/smoke-package-checks.mjs',
         'scripts/prepare-runtime-consumer.mjs',
         'scripts/copy-runtime-artifacts.mjs',
+        'scripts/runtime-artifact-paths.mjs',
         'docs/examples/**/*.ts',
     ]);
     assert.deepEqual(configuration.test.coverage.exclude, ['src/**/*.d.ts']);
