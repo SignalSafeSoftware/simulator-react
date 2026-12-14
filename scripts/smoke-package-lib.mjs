@@ -3,6 +3,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+    runRuntimeChecks,
+    runTypeChecks,
+    verifyTarballContents,
+    runExampleChecks,
+} from './smoke-package-checks.mjs';
 
 /**
  * @param {{
@@ -11,7 +17,7 @@ import { fileURLToPath } from 'node:url';
  *   examples?: string[];
  * }} config
  */
-function fixNodeEsmRelativeImports(targetDir) {
+export function fixNodeEsmRelativeImports(targetDir) {
     if (!fs.existsSync(targetDir)) {
         return;
     }
@@ -33,9 +39,6 @@ function fixNodeEsmRelativeImports(targetDir) {
     };
 
     const resolveRuntimeSpecifier = (filePath, specifier) => {
-        if (!specifier.startsWith('.') && !specifier.startsWith('..')) {
-            return specifier;
-        }
         if (explicitExtensionRe.test(specifier)) {
             return specifier;
         }
@@ -82,7 +85,7 @@ function fixNodeEsmRelativeImports(targetDir) {
     }
 }
 
-function runStandaloneBuild(root, npmCmd) {
+export function runStandaloneBuild(root, npmCmd) {
     const buildConfigPath = path.join(root, 'tsconfig.build.json');
     if (!fs.existsSync(buildConfigPath)) {
         execFileSync(npmCmd, ['run', 'build'], { cwd: root, stdio: 'inherit' });
@@ -124,10 +127,16 @@ function runStandaloneBuild(root, npmCmd) {
     }
 }
 
-export function runSmokePackage(config) {
-    const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+export function packageCommand(platform = process.platform) {
+    return platform === 'win32' ? 'npm.cmd' : 'npm';
+}
+
+export function runSmokePackage(
+    config,
+    root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'),
+) {
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-    const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+    const npmCmd = packageCommand();
 
     const run = (args, opts = {}) => {
         execFileSync(npmCmd, args, {
@@ -156,6 +165,7 @@ export function runSmokePackage(config) {
         .filter(Boolean)
         .pop();
     if (!tgzName) {
+        fs.rmSync(packDir, { recursive: true, force: true });
         throw new Error('npm pack did not return a tarball name');
     }
     const tgzPath = path.join(packDir, tgzName);
@@ -246,165 +256,4 @@ function getPeerInstallVersions(pkg, root) {
             : range;
     }
     return out;
-}
-
-function resolveImportSpecifier(packageName, subpath = '.') {
-    if (!subpath || subpath === '.') {
-        return packageName;
-    }
-    return `${packageName}/${subpath.replace(/^\.\//, '')}`;
-}
-
-function runRuntimeChecks(consumerDir, packageName, runtimeChecks) {
-    const lines = ['import assert from "node:assert";', ''];
-    runtimeChecks.forEach((check, index) => {
-        const spec = resolveImportSpecifier(packageName, check.subpath);
-        const alias = `mod${index}`;
-        lines.push(`const ${alias} = await import(${JSON.stringify(spec)});`);
-        for (const exportName of check.exports) {
-            lines.push(
-                `assert.ok(typeof ${alias}.${exportName} !== "undefined", ${JSON.stringify(`missing export ${exportName} from ${spec}`)});`,
-            );
-        }
-        lines.push('');
-    });
-    lines.push('console.log("runtime import checks OK");');
-
-    const verifyPath = path.join(consumerDir, 'verify-runtime.mjs');
-    fs.writeFileSync(verifyPath, lines.join('\n'));
-    execFileSync(process.execPath, [verifyPath], { cwd: consumerDir, stdio: 'inherit' });
-}
-
-function runTypeChecks(consumerDir, packageName, subpaths) {
-    const importLines = subpaths.map((subpath, index) => {
-        const spec = resolveImportSpecifier(packageName, subpath);
-        return `import type * as Smoke${index} from ${JSON.stringify(spec)};`;
-    });
-
-    fs.writeFileSync(
-        path.join(consumerDir, 'consumer.ts'),
-        `${importLines.join('\n')}\nexport {};\n`,
-    );
-    fs.writeFileSync(
-        path.join(consumerDir, 'tsconfig.json'),
-        `${JSON.stringify(
-            {
-                compilerOptions: {
-                    module: 'NodeNext',
-                    moduleResolution: 'NodeNext',
-                    strict: true,
-                    noEmit: true,
-                    skipLibCheck: true,
-                },
-                include: ['consumer.ts'],
-            },
-            null,
-            2,
-        )}\n`,
-    );
-
-    execFileSync('npx', ['tsc', '-p', 'tsconfig.json'], {
-        cwd: consumerDir,
-        stdio: 'inherit',
-    });
-    console.log('type declaration checks OK');
-}
-
-function verifyTarballContents(tgzPath, pkg) {
-    const listing = execFileSync('tar', ['-tf', tgzPath], { encoding: 'utf8' })
-        .trim()
-        .split('\n')
-        .filter(Boolean);
-
-    const required = new Set(['package/package.json', 'package/README.md', 'package/LICENSE']);
-
-    const addPackagePath = (relativePath) => {
-        if (!relativePath) {
-            return;
-        }
-        required.add(`package/${relativePath.replace(/^\.\//, '')}`);
-    };
-
-    addPackagePath(pkg.main);
-    addPackagePath(pkg.types);
-
-    for (const exportEntry of Object.values(pkg.exports || {})) {
-        if (typeof exportEntry !== 'object' || exportEntry === null) {
-            continue;
-        }
-        addPackagePath(exportEntry.import);
-        addPackagePath(exportEntry.types);
-    }
-
-    for (const requiredPath of required) {
-        if (!listing.includes(requiredPath)) {
-            throw new Error(`smoke-package: tarball missing required path ${requiredPath}`);
-        }
-    }
-
-    const forbiddenPatterns = [
-        /^package\/tests\//,
-        /^package\/coverage\//,
-        /^package\/node_modules\//,
-        /^package\/\.env/,
-        /^package\/src\//,
-        /^package\/scripts\//,
-        /^package\/\.github\//,
-        /README\.standalone\.md$/,
-        /^package\/prompts\//,
-        /\/PROMPT_LOG(\.|$)/,
-    ];
-
-    for (const entry of listing) {
-        if (forbiddenPatterns.some((pattern) => pattern.test(entry))) {
-            throw new Error(`smoke-package: tarball contains unwanted path ${entry}`);
-        }
-    }
-
-    console.log(`tarball contents audit OK (${listing.length} paths)`);
-}
-
-/** Compile and execute shipped authoring examples against the installed artifact. */
-function runExampleChecks(root, consumerDir, examples) {
-    const sourceDir = path.join(consumerDir, 'examples');
-    fs.mkdirSync(sourceDir);
-    for (const example of examples) {
-        fs.copyFileSync(
-            path.join(root, 'docs', 'examples', example),
-            path.join(sourceDir, example),
-        );
-    }
-    const configPath = path.join(consumerDir, 'tsconfig.examples.json');
-    fs.writeFileSync(
-        configPath,
-        JSON.stringify(
-            {
-                compilerOptions: {
-                    target: 'ES2022',
-                    module: 'NodeNext',
-                    moduleResolution: 'NodeNext',
-                    strict: true,
-                    skipLibCheck: true,
-                    rootDir: 'examples',
-                    outDir: 'examples-dist',
-                },
-                include: ['examples/*.ts'],
-            },
-            null,
-            2,
-        ),
-    );
-    execFileSync(
-        process.execPath,
-        [path.join(consumerDir, 'node_modules/typescript/bin/tsc'), '-p', configPath],
-        { cwd: consumerDir, stdio: 'inherit' },
-    );
-    for (const example of examples) {
-        execFileSync(
-            process.execPath,
-            [path.join(consumerDir, 'examples-dist', example.replace(/\.ts$/, '.js'))],
-            { cwd: consumerDir, stdio: 'inherit' },
-        );
-    }
-    console.log(`package examples OK (${examples.length})`);
 }
