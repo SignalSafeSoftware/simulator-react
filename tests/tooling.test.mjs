@@ -126,6 +126,67 @@ describe('production build and validation tools', () => {
         }
     });
 
+    it.each([
+        ["export * from './owner.js';", true],
+        ["export * as namespace from './owner.js';", true],
+        ["export type * from './owner.js';", true],
+        ["export type * as namespace from './owner.js';", true],
+        ["export { x as renamed } from './owner.js';", true],
+        ["export type { X } from './owner.js';", true],
+        ['export\n{\n x, type X\n}\nfrom\n"./owner.js";', true],
+        ["export {} from './owner.js';", true],
+        ["export/* type annotation */ { x } from './owner.js';", true],
+        ["/* export * from './owner.js'; */ export const x = 1;", false],
+        ["// export * from './owner.js';", true],
+        ["import { x } from './owner.js'; export { x };", false],
+        ["export const text = 'from owner';", false],
+        ["export * as namespace './owner.js';", false],
+        ["reexport { x } from './owner.js';", false],
+        ["export { x } from '';", false],
+    ])('preserves forwarding recognition for %s', async (source, rejected) => {
+        manifest({ name: '@signalsafe/simulator-react' });
+        state.entries = ['fixture.tsx', 'owner.ts'];
+        state.files.set(resolve(root, 'src/fixture.tsx'), source);
+        state.files.set(resolve(root, 'src/owner.ts'), 'export const x = 1;');
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const output = vi.spyOn(console, 'log').mockImplementation(() => {});
+        const code = process.exitCode;
+        try {
+            process.exitCode = undefined;
+            await load('check-module-boundaries');
+            if (rejected) {
+                expect(process.exitCode).toBe(1);
+                expect(error).toHaveBeenCalledExactlyOnceWith(
+                    'fixture.tsx: import from the owning module instead of forwarding exports',
+                );
+            } else {
+                expect(error).not.toHaveBeenCalled();
+                expect(process.exitCode).toBeUndefined();
+            }
+        } finally {
+            process.exitCode = code;
+            error.mockRestore();
+            output.mockRestore();
+        }
+    });
+
+    it('checks declaration files while leaving JavaScript files outside the source guard', async () => {
+        manifest({ name: '@signalsafe/simulator-react' });
+        state.entries = ['contract.d.ts', 'ignored.js', 'ignored.jsx', 'ignored.mjs'];
+        state.files.set(resolve(root, 'src/contract.d.ts'), "export type { X } from 'external';");
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const code = process.exitCode;
+        try {
+            await load('check-module-boundaries');
+            expect(error).toHaveBeenCalledExactlyOnceWith(
+                'contract.d.ts: import from the owning module instead of forwarding exports',
+            );
+        } finally {
+            process.exitCode = code;
+            error.mockRestore();
+        }
+    });
+
     it('keeps the shipped Home authoring fixture explicit and executable', async () => {
         const { demoHomeFixture } = await import('../docs/examples/demo-home-fixture.ts');
         expect(demoHomeFixture.widgets).toEqual([{ id: 'demo-queue', label: 'Q Test queue' }]);
