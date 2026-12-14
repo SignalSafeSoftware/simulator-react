@@ -162,8 +162,7 @@ export function runSmokePackage(
         .trim()
         .split('\n')
         .map((line) => line.trim())
-        .filter(Boolean)
-        .pop();
+        .findLast(Boolean);
     if (!tgzName) {
         fs.rmSync(packDir, { recursive: true, force: true });
         throw new Error('npm pack did not return a tarball name');

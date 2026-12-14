@@ -16,8 +16,9 @@ export function runRuntimeChecks(consumerDir, packageName, runtimeChecks) {
         const alias = `mod${index}`;
         lines.push(`const ${alias} = await import(${JSON.stringify(spec)});`);
         for (const exportName of check.exports) {
+            const missingExport = JSON.stringify(`missing export ${exportName} from ${spec}`);
             lines.push(
-                `assert.ok(typeof ${alias}.${exportName} !== "undefined", ${JSON.stringify(`missing export ${exportName} from ${spec}`)});`,
+                `assert.ok(typeof ${alias}.${exportName} !== "undefined", ${missingExport});`,
             );
         }
         lines.push('');
@@ -57,15 +58,23 @@ export function runTypeChecks(consumerDir, packageName, subpaths) {
         )}\n`,
     );
 
-    execFileSync('npx', ['tsc', '-p', 'tsconfig.json'], {
-        cwd: consumerDir,
-        stdio: 'inherit',
-    });
+    execFileSync(
+        process.execPath,
+        [path.join(consumerDir, 'node_modules/typescript/bin/tsc'), '-p', 'tsconfig.json'],
+        {
+            cwd: consumerDir,
+            stdio: 'inherit',
+        },
+    );
     console.log('type declaration checks OK');
 }
 
+export function systemTarCommand(platform = process.platform) {
+    return platform === 'win32' ? String.raw`C:\Windows\System32\tar.exe` : '/usr/bin/tar';
+}
+
 export function verifyTarballContents(tgzPath, pkg) {
-    const listing = execFileSync('tar', ['-tf', tgzPath], { encoding: 'utf8' })
+    const listing = execFileSync(systemTarCommand(), ['-tf', tgzPath], { encoding: 'utf8' })
         .trim()
         .split('\n')
         .filter(Boolean);

@@ -9,7 +9,11 @@ import {
     runSmokePackage,
     runStandaloneBuild,
 } from '../scripts/smoke-package-lib.mjs';
-import { resolveImportSpecifier, verifyTarballContents } from '../scripts/smoke-package-checks.mjs';
+import {
+    resolveImportSpecifier,
+    systemTarCommand,
+    verifyTarballContents,
+} from '../scripts/smoke-package-checks.mjs';
 
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
 const execute = vi.mocked(execFileSync);
@@ -46,6 +50,9 @@ describe('standalone package tooling', () => {
         expect(packageCommand('win32')).toBe('npm.cmd');
         expect(packageCommand('linux')).toBe('npm');
         expect(packageCommand()).toBe('npm');
+        expect(systemTarCommand('win32')).toBe(String.raw`C:\Windows\System32\tar.exe`);
+        expect(systemTarCommand('linux')).toBe('/usr/bin/tar');
+        expect(systemTarCommand()).toBe('/usr/bin/tar');
         expect(resolveImportSpecifier('owner')).toBe('owner');
         expect(resolveImportSpecifier('owner', '')).toBe('owner');
         expect(resolveImportSpecifier('owner', './feature')).toBe('owner/feature');
@@ -115,6 +122,9 @@ describe('standalone package tooling', () => {
             },
         });
         verifyTarballContents('fixture.tgz', {});
+        expect(execute).toHaveBeenCalledWith('/usr/bin/tar', ['-tf', 'fixture.tgz'], {
+            encoding: 'utf8',
+        });
         execute.mockReturnValue(members.filter((name) => !name.endsWith('.d.ts')).join('\n'));
         expect(() => verifyTarballContents('fixture.tgz', { types: './dist/index.d.ts' })).toThrow(
             'missing required path',
@@ -165,7 +175,7 @@ describe('standalone package tooling', () => {
                 consumer = options.cwd;
                 manifest = JSON.parse(fs.readFileSync(path.join(consumer, 'package.json'), 'utf8'));
             }
-            if (command === process.execPath || command === 'npx') {
+            if (command === process.execPath) {
                 const probe = args[0].endsWith('verify-runtime.mjs')
                     ? args[0]
                     : path.join(consumer, 'consumer.ts');
@@ -214,6 +224,11 @@ describe('standalone package tooling', () => {
         expect(probes[0]).toContain('await import("core-fixture/feature")');
         expect(probes[0]).toContain('missing export SimulatorWithSession');
         expect(probes[1]).toContain('import type * as Smoke1 from "core-fixture/feature"');
+        expect(execute).toHaveBeenCalledWith(
+            process.execPath,
+            [path.join(consumer, 'node_modules/typescript/bin/tsc'), '-p', 'tsconfig.json'],
+            expect.objectContaining({ cwd: consumer }),
+        );
         expect(fs.existsSync(consumer)).toBe(false);
     });
     it('retains supported fallback compiler/types and optional consumer probes', () => {
