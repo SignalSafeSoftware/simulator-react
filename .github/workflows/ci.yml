@@ -112,7 +112,6 @@ jobs:
             SONAR_PR: ${{ github.event.pull_request.number }}
             SONAR_BRANCH: ${{ github.head_ref || github.ref_name }}
             DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-            COVERAGE_FILE: ${{ runner.temp }}/sonar-policy.coverage
         steps:
             - name: Require trusted analysis access
               run: |
@@ -157,6 +156,8 @@ jobs:
                   python-version: '3.12'
 
             - name: Verify the shared completion policy with full branch coverage
+              env:
+                  COVERAGE_FILE: ${{ runner.temp }}/sonar-policy.coverage
               run: |
                   python3 -m venv "$RUNNER_TEMP/sonar-policy"
                   "$RUNNER_TEMP/sonar-policy/bin/python" -m pip install --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
