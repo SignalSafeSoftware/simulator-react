@@ -22,6 +22,8 @@ import { scenarioBrowserAction, scenarioBrowserPage } from './scenarioBrowserPag
 function ResolvedScenarioBrowserWorkbench({
     payload,
     screen,
+    backStack,
+    onBack,
     onAction,
     themeCss,
     onNavigate,
@@ -32,6 +34,8 @@ function ResolvedScenarioBrowserWorkbench({
     components?: ReadonlyMap<string, BrowserPageComponent>;
     payload: SimulatorBrowserPayload | null;
     screen: string;
+    backStack?: readonly string[];
+    onBack?: () => void;
     onAction: (action: SimulatorAction) => void;
     themeCss?: string;
     onNavigate?: (pageId: string) => void;
@@ -89,6 +93,8 @@ function ResolvedScenarioBrowserWorkbench({
             }}
             showActionStatus={false}
             pageId={screen}
+            backStack={backStack}
+            onBack={onBack}
             themeCss={themeCss}
             onNavigate={(page) => {
                 if (payload?.pages.some((item) => item.id === page.id)) {

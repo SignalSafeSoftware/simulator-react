@@ -183,14 +183,19 @@ describe('installBrowserBridge', () => {
     it('runs as serialized sandbox script text', () => {
         dispose();
         // eslint-disable-next-line no-new-func -- evaluates the sandbox script as the iframe would
-        const stop = new Function(
-            `return ${browserBridgeSource(JSON.stringify(config))}`,
-        )() as () => void;
+        const stop = new Function(`return ${browserBridgeSource(config)}`)() as () => void;
         mount(
             '<form id="f" data-simulator-action="save"><input name="a" value="1" data-simulator-capture="true"></form>',
         );
         document.getElementById('f')!.dispatchEvent(new Event('submit', { bubbles: true }));
-        expect(lastMessage()).toMatchObject({ event: 'submit', values: { a: '1' } });
+        expect(lastMessage()).toMatchObject({
+            type: config.type,
+            version: config.version,
+            pageId: config.pageId,
+            session: config.session,
+            event: 'submit',
+            values: { a: '1' },
+        });
         stop();
         dispose = installBrowserBridge(config);
     });

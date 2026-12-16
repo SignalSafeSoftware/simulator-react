@@ -126,6 +126,8 @@ export default function BrowserWorkbench({
     pages,
     pageId,
     homePageId,
+    backStack,
+    onBack,
     renderPage,
     onNavigate,
     onAction,
@@ -137,18 +139,26 @@ export default function BrowserWorkbench({
     pages?: readonly MockPage[];
     pageId?: string;
     homePageId?: string;
+    backStack?: readonly string[];
+    onBack?: () => void;
     renderPage?: (pageId: string, navigate: (page: MockPage) => void) => ReactNode;
     onNavigate?: (page: MockPage) => void;
     onAction?: (action: BrowserAction) => MockPage | void;
     mode?: 'html' | 'react' | 'templates';
 }>) {
     const { t } = useSimulatorLocale();
-    const { nav, setNav, address, setAddress } = useBrowserHistory(pages, pageId, onNavigate);
+    const { nav, setNav, address, setAddress } = useBrowserHistory(
+        pages,
+        pageId,
+        onNavigate,
+        backStack,
+    );
     const { history, position, page } = nav;
     const [last, setLast] = useState('');
     const [reload, setReload] = useState(0);
     const previousPage = history[position - 1];
     const nextPage = history[position + 1];
+    const localHistory = backStack === undefined || !pages?.some((item) => item.id === page.id);
     function navigate(next: MockPage) {
         setNav((current) => ({
             history: [...current.history.slice(0, current.position + 1), next].slice(-100),
@@ -207,7 +217,13 @@ export default function BrowserWorkbench({
                         address={address}
                         onAddressChange={setAddress}
                         onSubmit={submitAddress}
-                        onBack={previousPage ? () => goTo(position - 1, previousPage) : undefined}
+                        onBack={
+                            localHistory && previousPage
+                                ? () => goTo(position - 1, previousPage)
+                                : backStack && backStack.length > 0
+                                  ? onBack
+                                  : undefined
+                        }
                         onForward={nextPage ? () => goTo(position + 1, nextPage) : undefined}
                         onRefresh={() => {
                             setAddress(page.url);

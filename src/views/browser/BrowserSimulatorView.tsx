@@ -18,6 +18,7 @@ export interface BrowserSimulatorViewProps {
     stack?: string[];
     onAction: (action: SimulatorAction) => void;
     onBack?: () => void;
+    onNavigate?: (pageId: string) => void;
     renderChoice?: (choice: SimulatorChoiceRenderProps) => ReactNode;
     renderFeedback?: (feedback: SimulatorFeedbackRenderProps) => ReactNode;
 }
@@ -25,6 +26,9 @@ export interface BrowserSimulatorViewProps {
 export default function BrowserSimulatorView({
     payload,
     screen,
+    stack,
+    onBack,
+    onNavigate,
     onAction,
     renderChoice,
     renderFeedback,
@@ -53,6 +57,9 @@ export default function BrowserSimulatorView({
         <ScenarioBrowserWorkbench
             payload={payload}
             screen={screen}
+            backStack={stack}
+            onBack={onBack}
+            onNavigate={onNavigate}
             onAction={onAction}
             renderChoice={renderChoice}
             renderFeedback={renderFeedback}

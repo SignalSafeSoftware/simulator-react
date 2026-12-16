@@ -39,3 +39,14 @@ The shared browser Home action returns to that included Page. A mocked search
 Page is ordinary authored content: hosts include and select it, while its links
 remain within the same authored Page set. Creating a new default must not remove
 the other included Pages or rewrite retained test snapshots.
+
+Scenario browser history remains owned by the simulator session. `BrowserSimulatorView`
+passes the retained browser stack and Back callback into the shared workbench; the
+registry records workbench navigation through `BROWSER_SCREEN`, independently of
+click telemetry. Returning from another app reconstructs the Back toolbar from that
+retained stack. Forward navigation stays in the mounted workbench and records its
+destination through the same session callback. Standalone and device workbenches
+without a supplied stack retain their local history behavior.
+Temporary search results and unavailable URLs are local browser entries. Their Back
+button returns through local history without consuming the authored session stack;
+ordinary host rerenders preserve that local return path.

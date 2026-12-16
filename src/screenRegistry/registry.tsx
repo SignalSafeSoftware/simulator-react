@@ -114,6 +114,8 @@ const SCREEN_REGISTRY: ScreenEntry[] = [
             stack: ctx.state.view.internet.stack,
             onAction: ctx.onAction,
             onBack: ctx.onBack,
+            onNavigate: (screen) =>
+                ctx.dispatch({ type: SimulatorDispatchActionType.BrowserScreen, screen }),
             renderChoice: ctx.renderChoice,
             renderFeedback: ctx.renderFeedback,
         })),

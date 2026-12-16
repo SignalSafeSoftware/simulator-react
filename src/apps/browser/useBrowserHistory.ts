@@ -11,6 +11,12 @@ function samePage(left: MockPage, right: MockPage): boolean {
         left.css === right.css
     );
 }
+function retainedPages(pages: readonly MockPage[], ids: readonly string[]): MockPage[] {
+    return ids.flatMap((id) => {
+        const page = pages.find((candidate) => candidate.id === id);
+        return page ? [page] : [];
+    });
+}
 const EMPTY_PAGES: readonly MockPage[] = [];
 
 interface BrowserHistory {
@@ -23,11 +29,13 @@ export function useBrowserHistory(
     pages: readonly MockPage[] = EMPTY_PAGES,
     pageId?: string,
     onNavigate?: (page: MockPage) => void,
+    backStack?: readonly string[],
 ) {
     const { t } = useSimulatorLocale();
     const [nav, setNav] = useState<BrowserHistory>(() => {
         const sample = pages.find((item) => item.id === pageId) ?? pages[0] ?? samplePage(t);
-        return { history: [sample], position: 0, page: sample };
+        const history = [...retainedPages(pages, backStack ?? []), sample];
+        return { history, position: history.length - 1, page: sample };
     });
     const { page } = nav;
     const [address, setAddress] = useState(page.url);
@@ -49,6 +57,27 @@ export function useBrowserHistory(
                 requestChanged || removed.has(current.page.id)
                     ? (selected ?? samplePage(t))
                     : (currentPage ?? current.page);
+            if (backStack !== undefined && (currentPage !== undefined || requestChanged)) {
+                const previousPages = retainedPages(pages, backStack);
+                const position = previousPages.length;
+                const forwardStart =
+                    current.history[position]?.id === target.id
+                        ? position + 1
+                        : current.position + 1;
+                const history = [
+                    ...previousPages,
+                    target,
+                    ...current.history.slice(forwardStart).filter((item) => !removed.has(item.id)),
+                ];
+                if (
+                    position === current.position &&
+                    samePage(target, current.page) &&
+                    history.length === current.history.length &&
+                    history.every((item, index) => item === current.history[index])
+                )
+                    return current;
+                return { history, position, page: target };
+            }
             const nextHistory = current.history
                 .filter((item) => !removed.has(item.id))
                 .map((item) => {
@@ -71,7 +100,7 @@ export function useBrowserHistory(
                 return current;
             return { history: nextHistory, position: nextPosition, page: target };
         });
-    }, [pages, requestedId, t]);
+    }, [pages, requestedId, t, backStack]);
     const lastNavigation = useRef<{ id: string; url: string } | null>(null);
     useEffect(() => {
         if (lastNavigation.current?.id === page.id && lastNavigation.current.url === page.url)
