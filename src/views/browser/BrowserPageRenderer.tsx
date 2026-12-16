@@ -49,6 +49,7 @@ import {
 
 export interface BrowserPageRendererProps {
     page: SimulatorBrowserPage;
+    embedded?: boolean;
     onAction: (action: SimulatorAction) => void;
     /** When set, chrome Back button is shown and calls this. */
     onBack?: () => void;
@@ -58,6 +59,7 @@ export interface BrowserPageRendererProps {
 
 export default function BrowserPageRenderer({
     page,
+    embedded = false,
     onAction,
     onBack,
     renderChoice,
@@ -134,13 +136,8 @@ export default function BrowserPageRenderer({
             </div>
         );
 
-    return (
-        <SimulatorBrowserChrome
-            title={displayTitle}
-            url={url || displayTitle}
-            urlHighlightSegments={urlHighlight(url)}
-            onBack={onBack}
-        >
+    const body = (
+        <>
             {/* Landing / generic page: optional logo, content area, buttons */}
             {(layoutNorm === BrowserLayout.Landing || layoutNorm === BrowserLayout.Content) && (
                 <>
@@ -203,6 +200,9 @@ export default function BrowserPageRenderer({
                 </p>
             )}
 
+            {(layoutNorm === BrowserLayout.Login || layoutNorm === BrowserLayout.Result) &&
+                linkButtons(joinClasses(simLayout.actionsRow, SIM_FLEX_WRAP))}
+
             {/* Download page: optional warning, media placeholder, content, download buttons */}
             {layoutNorm === BrowserLayout.Download && (
                 <>
@@ -233,6 +233,18 @@ export default function BrowserPageRenderer({
                         {linkButtons(joinClasses(simLayout.actionsRow, SIM_FLEX_WRAP))}
                     </>
                 )}
+        </>
+    );
+    return embedded ? (
+        body
+    ) : (
+        <SimulatorBrowserChrome
+            title={displayTitle}
+            url={url || displayTitle}
+            urlHighlightSegments={urlHighlight(url)}
+            onBack={onBack}
+        >
+            {body}
         </SimulatorBrowserChrome>
     );
 }

@@ -187,11 +187,13 @@ jobs:
               run: echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
             - name: SonarCloud scan
+              id: sonar
               uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
               with:
                   args: -Dsonar.scm.revision=${{ steps.analyzed.outputs.revision }}
 
             - name: Enforce complete code, dependency and coverage inventories
+              if: ${{ !cancelled() && steps.sonar.outcome != 'skipped' }}
               run: |
                   if [ -n "$SONAR_PR" ]; then
                     python3 .codex/skills/sonar-code-audit/scripts/verify_sonar.py --project signalsafe-package-simulator-react --pull-request "$SONAR_PR" --default-branch "$DEFAULT_BRANCH" --revision "$(git rev-parse HEAD)"

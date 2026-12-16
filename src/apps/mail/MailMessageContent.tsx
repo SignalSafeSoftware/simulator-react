@@ -1,3 +1,4 @@
+import { useMockPageText } from '../../contract/MockPageLinks.js';
 import { simulatorAnchorAttributes } from '../../contract/semanticAnchors.js';
 import type { ReactNode } from 'react';
 import { useSimulatorLocale } from '../../i18n/SimulatorLocale.js';
@@ -29,6 +30,7 @@ export function MailMessageContent({
     children,
 }: Readonly<MailMessageContentProps>) {
     const { t } = useSimulatorLocale();
+    const linkedBody = useMockPageText(body);
     return (
         <>
             <h3>{subject || t('app.mail.noSubject')}</h3>
@@ -48,7 +50,7 @@ export function MailMessageContent({
                       })
                     : {})}
             >
-                {body}
+                {linkedBody}
             </p>
             {children}
         </>

@@ -29,7 +29,7 @@ describe('nav graph fallbacks and template mapping', () => {
                         id: 'e1',
                         subject: 'Inbox',
                         from: 'sender@example.test',
-                        links: [{ href: 'site.example.test/login', text: 'Login' }],
+                        links: [{ href: 'https://site.example.test/login', text: 'Login' }],
                     } as never,
                 ],
                 selectedMessage: null,
@@ -71,7 +71,7 @@ describe('nav graph fallbacks and template mapping', () => {
                     from: 'email:detail',
                     to: 'internet:login',
                     action: 'click_link',
-                    label: 'site.example.test/login',
+                    label: 'https://site.example.test/login',
                 }),
             ]),
         );
@@ -123,16 +123,7 @@ describe('nav graph fallbacks and template mapping', () => {
         } as never);
 
         expect(graph.entry).toEqual({ app: 'internet', screen: 'landing' });
-        expect(graph.edges).toEqual(
-            expect.arrayContaining([
-                expect.objectContaining({
-                    from: 'email:detail',
-                    to: 'internet:landing',
-                    action: 'click_link',
-                    label: '   ',
-                }),
-            ]),
-        );
+        expect(graph.edges.some((edge) => edge.action === 'click_link')).toBe(false);
 
         const smsGraph = buildSimulatorNavGraph({
             templateId: null,

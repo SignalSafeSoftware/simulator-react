@@ -5,7 +5,7 @@
 [![npm downloads per month](https://img.shields.io/npm/dm/@signalsafe/simulator-react?label=downloads%2Fmonth)](https://www.npmjs.com/package/@signalsafe/simulator-react)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/simulator-react/blob/main/LICENSE)
 
-Unpublished 0.22.2 peer candidate: Qualify React 18.3.1 and 19.3.1 with normal strict dependency resolution, owner types/builds and complete unchanged coverage gates. Shared runtime screens and theme output remain unchanged. Native form refs accept the React ref contract, element return types use ReactElement, and timeline refs initialize undefined explicitly. Tests mount/update renderers within act and exercise pending sends, missing Home data and settled mail details. Local review uses explicit sealed upstream archives; no publication, host repin or deployment is implied. Release-order lock generation follows upstream publication.
+Prepared 0.22.3: Reusable mocked Page rendering and clickable email/message navigation, including authored browser Home behavior. React 18.3.1 and 19.3.1 remain supported. See the current summary for qualification and publication evidence.
 
 [Repository](https://github.com/SignalSafeSoftware/simulator-react) · [Live shared device example](https://signalsafesoftware.github.io/simulator-device/) · [Package links and examples](docs/links.md)
 
@@ -438,3 +438,9 @@ content in `children` and supply wrapping actions through `footer`; the shared
 phone theme constrains the body and footer to the viewport. The default contact
 overlay supplies a localized Close action. A host using `renderContactsOverlay`
 continues to own its custom overlay actions.
+
+## Included mocked Pages
+
+Email and message URLs open matching included Pages in the shared Internet app.
+The browser Home action uses the authored default Page, and hosts resolve exact
+immutable Page versions through the shared content context. See [mocked Pages](docs/mocked-pages.md).

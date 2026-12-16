@@ -1,46 +1,17 @@
-/**
- * Wireframe-style browser chrome: page title above, then nav bar (back, forward, refresh, home)
- * and address/search bar (simulator UI chrome, not app routing).
- */
-import {
-    SIM_BORDER_BOTTOM,
-    SIM_BTN_PLAIN,
-    SIM_BTN_SM,
-    SIM_FLEX_COL,
-    SIM_FLEX_GROW_1,
-    SIM_MUTED,
-    SIM_OVERFLOW_HIDDEN,
-    SIM_SURFACE_LIGHT,
-    SIM_SURFACE_WHITE,
-    SIM_TEXT_BODY,
-    SIM_TEXT_SM,
-    SIM_TEXT_TRUNCATE,
-    SimulatorButtonTone,
-    joinClasses,
-    simBtnToneClass,
-} from '../../ui/styles/simulatorClasses.js';
-import { ArrowLeft, ArrowRight, Home, RotateCw } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useSimulatorLocale } from '../../i18n/SimulatorLocale.js';
-import { type ReactNode } from 'react';
 import type { TextSpan } from '../../types/shapes.js';
 import { withStableKeys } from '../../utils/lists/stableKeys.js';
-
-import { simBorder, simLayout, simScreen, simSpacing } from '../../simulatorStyles.js';
+import { DevicePage } from '../shared/DevicePage.js';
+import { BrowserToolbar } from './BrowserToolbar.js';
 
 export interface SimulatorBrowserChromeProps {
-    /** Page title shown centered above the chrome bar. */
     title: string;
-    /** URL or placeholder shown in the address bar. */
     url: string;
-    /** Optional segments to highlight in the URL (e.g. suspicious domain). */
     urlHighlightSegments?: TextSpan[];
-    /** Called when user taps Back. */
     onBack?: () => void;
-    /** Optional forward; no-op if not provided. */
     onForward?: () => void;
-    /** Optional refresh; no-op if not provided. */
     onRefresh?: () => void;
-    /** Optional home; no-op if not provided. */
     onHome?: () => void;
     children?: ReactNode;
     className?: string;
@@ -48,11 +19,10 @@ export interface SimulatorBrowserChromeProps {
 
 function renderUrlWithHighlights(
     url: string,
-    segments: TextSpan[] | undefined,
+    segments: TextSpan[],
     fallback: string,
 ): React.ReactNode {
     const s = url || fallback;
-    if (segments == null || segments.length === 0) return s;
     const parts: Array<{ text: string; highlight: boolean }> = [];
     let lastEnd = 0;
     const sorted = [...segments].sort((a, b) => a.start - b.start);
@@ -88,16 +58,7 @@ function renderUrlWithHighlights(
     );
 }
 
-const chromeNavBtnClass = joinClasses(
-    simBtnToneClass(SimulatorButtonTone.Link),
-    SIM_BTN_SM,
-    SIM_BTN_PLAIN,
-    simSpacing.p2,
-    SIM_TEXT_BODY,
-);
-
 export default function SimulatorBrowserChrome({
-    title,
     url,
     urlHighlightSegments,
     onBack,
@@ -105,95 +66,30 @@ export default function SimulatorBrowserChrome({
     onRefresh,
     onHome,
     children,
-    className = '',
+    className,
 }: Readonly<SimulatorBrowserChromeProps>) {
-    const screenLocale = useSimulatorLocale();
-
+    const { t } = useSimulatorLocale();
     return (
-        <div
-            className={joinClasses('simulator-browser', SIM_FLEX_COL, SIM_SURFACE_LIGHT, className)}
-        >
-            <div className={joinClasses(simScreen.header, SIM_SURFACE_WHITE)}>
-                {title || screenLocale.t('screen.simulatorBrowserChrome.web.page.title')}
-            </div>
-            <div
-                className={joinClasses(
-                    'simulator-browser__toolbar',
-                    simLayout.row,
-                    simSpacing.gap2,
-                    simSpacing.px2,
-                    simSpacing.py2,
-                    SIM_BORDER_BOTTOM,
-                    'simulator-surface--secondary-muted',
-                )}
-                style={{ minHeight: 40 }}
-            >
-                <button
-                    type='button'
-                    className={chromeNavBtnClass}
-                    onClick={onBack}
-                    aria-label={screenLocale.t('screen.simulatorBrowserChrome.back')}
-                >
-                    <ArrowLeft size={18} aria-hidden='true' />
-                </button>
-                <button
-                    type='button'
-                    className={chromeNavBtnClass}
-                    onClick={onForward}
-                    aria-label={screenLocale.t('screen.simulatorBrowserChrome.forward')}
-                >
-                    <ArrowRight size={18} aria-hidden='true' />
-                </button>
-                <button
-                    type='button'
-                    className={chromeNavBtnClass}
-                    onClick={onRefresh}
-                    aria-label={screenLocale.t('screen.simulatorBrowserChrome.refresh')}
-                >
-                    <RotateCw size={18} aria-hidden='true' />
-                </button>
-                <button
-                    type='button'
-                    className={chromeNavBtnClass}
-                    onClick={onHome}
-                    aria-label={screenLocale.t('screen.simulatorBrowserChrome.home')}
-                >
-                    <Home size={18} aria-hidden='true' />
-                </button>
-                <div
-                    className={joinClasses(
-                        'simulator-browser__address',
-                        SIM_FLEX_GROW_1,
-                        simLayout.row,
-                        simSpacing.px2,
-                        SIM_SURFACE_WHITE,
-                        simBorder.tile,
-                        SIM_TEXT_SM,
-                        SIM_MUTED,
-                        SIM_OVERFLOW_HIDDEN,
-                    )}
-                    style={{ minHeight: 32 }}
-                >
-                    <span className={SIM_TEXT_TRUNCATE}>
-                        {renderUrlWithHighlights(
-                            url,
-                            urlHighlightSegments,
-                            screenLocale.t('app.browser.pageTitle'),
-                        )}
-                    </span>
-                </div>
-            </div>
-            <div
-                className={joinClasses(
-                    SIM_SURFACE_WHITE,
-                    simSpacing.p3,
-                    SIM_FLEX_GROW_1,
-                    'simulator-min-vh-0',
-                )}
-                style={{ minHeight: 120 }}
-            >
+        <DevicePage title={t('app.browser.title')} listLayout>
+            <div className={className}>
+                <BrowserToolbar
+                    address={url}
+                    onBack={onBack}
+                    onForward={onForward}
+                    onRefresh={onRefresh}
+                    onHome={onHome}
+                    addressContent={
+                        urlHighlightSegments?.length
+                            ? renderUrlWithHighlights(
+                                  url,
+                                  urlHighlightSegments,
+                                  t('app.browser.pageTitle'),
+                              )
+                            : undefined
+                    }
+                />
                 {children}
             </div>
-        </div>
+        </DevicePage>
     );
 }

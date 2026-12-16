@@ -239,7 +239,10 @@ describe('simulator UI hotspot coverage', () => {
         );
         expect(highlighted.length).toBeGreaterThan(0);
         await act(async () => {
-            renderer!.root.findByType('form').props.onSubmit({ preventDefault: vi.fn() });
+            renderer!.root
+                .findAllByType('form')
+                .find((form) => form.props.className !== 'prototype-address-group')!
+                .props.onSubmit({ preventDefault: vi.fn() });
             renderer!.root.findByProps({ children: 'Continue' }).props.onClick();
         });
         expect(onAction).toHaveBeenCalledWith(expect.objectContaining({ type: 'submit_form' }));
@@ -284,7 +287,7 @@ describe('simulator UI hotspot coverage', () => {
                 }),
             );
         });
-        expect(flattenText(renderer!.toJSON())).toContain('Web Page Title');
+        expect(flattenText(renderer!.toJSON())).toContain('Internet');
         await act(async () => {
             renderer!.root.findByProps({ children: 'Installer' }).props.onClick();
         });
@@ -324,7 +327,10 @@ describe('simulator UI hotspot coverage', () => {
             );
         });
         await act(async () => {
-            renderer!.root.findByType('form').props.onSubmit({ preventDefault: vi.fn() });
+            renderer!.root
+                .findAllByType('form')
+                .find((form) => form.props.className !== 'prototype-address-group')!
+                .props.onSubmit({ preventDefault: vi.fn() });
         });
         expect(onAction).toHaveBeenCalledWith(expect.objectContaining({ type: 'submit_form' }));
         expect(renderer!.root.findAllByProps({ children: 'Cancel' })).toHaveLength(0);

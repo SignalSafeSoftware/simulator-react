@@ -1,3 +1,4 @@
+import { MockPageLinks } from '../../contract/MockPageLinks.js';
 import {
     MessageSender,
     type SimulatorAction,
@@ -100,9 +101,11 @@ export function SmsMessageTimeline({
                         }}
                     >
                         <span>
-                            {msg.text?.replace(/[\u200B-\u200D\uFEFF\uFFFC]/g, '').trim()
-                                ? msg.text
-                                : screenLocale.t('screen.smsSimulatorView.no.text.content')}
+                            {msg.text?.replace(/[\u200B-\u200D\uFEFF\uFFFC]/g, '').trim() ? (
+                                <MockPageLinks text={msg.text} />
+                            ) : (
+                                screenLocale.t('screen.smsSimulatorView.no.text.content')
+                            )}
                         </span>
                     </div>
                     {msg.attachment != null && (

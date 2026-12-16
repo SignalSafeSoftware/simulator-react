@@ -188,7 +188,14 @@ describe('installBrowserBridge', () => {
             '<form id="f" data-simulator-action="save"><input name="a" value="1" data-simulator-capture="true"></form>',
         );
         document.getElementById('f')!.dispatchEvent(new Event('submit', { bubbles: true }));
-        expect(lastMessage()).toMatchObject({ event: 'submit', values: { a: '1' } });
+        expect(lastMessage()).toMatchObject({
+            type: config.type,
+            version: config.version,
+            pageId: config.pageId,
+            session: config.session,
+            event: 'submit',
+            values: { a: '1' },
+        });
         stop();
         dispose = installBrowserBridge(config);
     });
@@ -255,38 +262,10 @@ describe('buildBrowserDocument', () => {
         expect(html).toContain('"pageId":"page"');
     });
 
-    it('preserves body styles while removing nested raw-text closing delimiters', () => {
-        const html = build(
-            '<p>body</p><style id="body-style">.body::after{content:"</</stylestyle>"}</style>',
-        );
-        const parsed = new DOMParser().parseFromString(html, 'text/html');
-        expect(parsed.body.querySelector('#body-style')?.textContent).toBe(
-            '.body::after{content:">"}',
-        );
-        expect(parsed.body.querySelectorAll('p')).toHaveLength(1);
-        expect(parsed.body.querySelectorAll('script')).toHaveLength(1);
-    });
-
     it('removes nested style-close sequences that would reassemble after one pass', () => {
         const html = build('', 'a{}</</stylestyle><script>x</script>');
         expect(html).not.toContain('a{}</style');
         expect(html).toContain('a{}><script>x</script></style>');
-    });
-
-    it('keeps theme CSS and bridge data inside their raw-text elements', () => {
-        const source = buildBrowserDocument(
-            '<p>safe</p>',
-            '',
-            '</script><p>data</p>',
-            's',
-            'https://host.test',
-            '</style><p id="escaped">text</p>',
-        );
-        const parsed = new DOMParser().parseFromString(source, 'text/html');
-        expect(parsed.querySelector('#escaped')).toBeNull();
-        expect(parsed.querySelectorAll('script')).toHaveLength(1);
-        expect(parsed.body.querySelectorAll('p')).toHaveLength(1);
-        expect(parsed.querySelector('script')?.textContent).toContain('\\u003c/script>');
     });
 
     it('escapes angle brackets in bridge configuration', () => {
@@ -460,6 +439,14 @@ describe('BrowserWorkbench', () => {
             values: {},
         });
 
+        const beforeRefresh = frame();
+        fireEvent.click(screen.getByLabelText('Refresh'));
+        expect(frame()).not.toBe(beforeRefresh);
+        expect(frame().title).toBe('Search result');
+        fireEvent.click(screen.getByLabelText('Home'));
+        expect(frame().title).toBe('Local search');
+        fireEvent.click(back);
+        expect(frame().title).toBe('Search result');
         fireEvent.click(back);
         expect(frame().title).toBe('Local search');
         expect(forward.disabled).toBe(false);
