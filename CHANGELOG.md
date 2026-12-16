@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.22.3 — Prepared 2026-12-16
+## 0.22.4 — Prepared 2026-12-16
+
+- Bind tag-triggered Sonar verification to the repository default branch, matching the scanner's tag analysis scope. Keep pull-request and branch verification unchanged, including exact revision and quality requirements.
+- Preserve the immutable failed `v0.22.3` tag. Its release workflow did not publish npm because verification requested a tag-named branch while the scanner analyzed the default branch. Runtime code is unchanged from that tag.
+
+## 0.22.3 — Unpublished release attempt 2026-12-16
 
 - Resolve included HTTP(S) email/message links into the shared Internet app, preserving exact authored page IDs, paths and query values.
 - Load immutable Page references through a typed, cancellation-aware host resolver; preserve unavailable/error states and component-rendered content.

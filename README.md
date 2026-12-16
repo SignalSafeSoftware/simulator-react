@@ -5,7 +5,7 @@
 [![npm downloads per month](https://img.shields.io/npm/dm/@signalsafe/simulator-react?label=downloads%2Fmonth)](https://www.npmjs.com/package/@signalsafe/simulator-react)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/simulator-react/blob/main/LICENSE)
 
-Prepared 0.22.3: Reusable mocked Page rendering and clickable email/message navigation, including authored browser Home behavior. React 18.3.1 and 19.3.1 remain supported. See the current summary for qualification and publication evidence.
+Prepared 0.22.4: Reusable mocked Page rendering and clickable email/message navigation, including authored browser Home behavior. React 18.3.1 and 19.3.1 remain supported. See the current summary for qualification and publication evidence.
 
 [Repository](https://github.com/SignalSafeSoftware/simulator-react) · [Live shared device example](https://signalsafesoftware.github.io/simulator-device/) · [Package links and examples](docs/links.md)
 
