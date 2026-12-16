@@ -120,8 +120,7 @@ export function installBrowserBridge(config: BrowserBridgeConfig) {
 }
 
 /** Script text for the sandboxed page: the helpers and installer, run once with the page config. */
-export function browserBridgeSource(config: BrowserBridgeConfig): string {
-    const serialized = JSON.stringify(config).replaceAll('<', String.raw`\u003c`);
+export function browserBridgeSource(config: string): string {
     const helpers = [capture, valuesFor, appendFormValue, collectFormValues].join('\n');
-    return `(function(){${helpers}\nreturn (${installBrowserBridge})(${serialized});})();`;
+    return `(function(){${helpers}\nreturn (${installBrowserBridge})(${config});})();`;
 }

@@ -15,6 +15,7 @@ type Translate = ReturnType<typeof useSimulatorLocale>['t'];
 const SUBMIT_ACTION = 'scenario-submit';
 const DOWNLOAD_ACTION = 'scenario-download';
 const BUTTON_ACTION = 'scenario-button:';
+const PAGE_LINK_ACTION = 'page-link:';
 
 /** Authored data becomes sandbox content; the workbench owns all browser chrome. */
 export function scenarioBrowserPage(page: SimulatorBrowserPage, t: Translate): MockPage {
@@ -52,9 +53,12 @@ export function scenarioBrowserPage(page: SimulatorBrowserPage, t: Translate): M
     const warning = page.warningBanner
         ? `<aside role="alert">${escapeBrowserHtml(page.warningBanner)}</aside>`
         : '';
-    const paragraph = content
-        ? `<p style="white-space:pre-wrap">${escapeBrowserHtml(content)}</p>`
-        : '';
+    const paragraph =
+        page.layout === 'html'
+            ? content
+            : content
+              ? `<p style="white-space:pre-wrap">${escapeBrowserHtml(content)}</p>`
+              : '';
     const media = page.showMediaPlaceholder ? '<div aria-hidden="true">▶</div>' : '';
     return {
         id: page.id,
@@ -69,6 +73,8 @@ export function scenarioBrowserAction(
     page: SimulatorBrowserPage,
     event: BrowserAction,
 ): SimulatorAction | null {
+    if (event.event === 'click' && event.action.startsWith(PAGE_LINK_ACTION))
+        return SimulatorActions.clickLink({ href: event.action.slice(PAGE_LINK_ACTION.length) });
     if (event.action === SUBMIT_ACTION && event.event === 'submit')
         return SimulatorActions.submitForm({});
     if (event.action === DOWNLOAD_ACTION && event.event === 'click')

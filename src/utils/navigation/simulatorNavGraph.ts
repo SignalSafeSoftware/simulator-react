@@ -1,3 +1,4 @@
+import { resolveMockPage } from './resolveMockPage.js';
 import type { SimulatorTemplatePayload } from '../../types/session.js';
 import { SimulatorActionType } from '../telemetry/simulatorActionTaxonomy.js';
 import type { AppScreenRef, HrefLink, KnownAppScreenRef, PageRef } from '../../types/shapes.js';
@@ -63,16 +64,8 @@ function getDefaultScreen(app: SimulatorApp, payload: SimulatorTemplatePayload):
     return resolveDefaultEntryScreen(app, payload);
 }
 
-/** Resolve link href to browser page id (first page whose url matches or contains href). */
 function resolveLinkTargetPageId(href: string | undefined, pages: PageRef[]): string | null {
-    if (href == null || href === '') return null;
-    const normalized = href.trim().toLowerCase();
-    for (const p of pages) {
-        const u = (p.url ?? '').trim().toLowerCase();
-        if (u === normalized || u.endsWith(normalized) || normalized.endsWith(u))
-            return p.id ?? null;
-    }
-    return null;
+    return resolveMockPage(pages, href)?.id ?? null;
 }
 
 function getNodeLabel(

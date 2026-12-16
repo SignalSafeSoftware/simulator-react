@@ -1,3 +1,5 @@
+import { resolveMockPage } from '../utils/navigation/resolveMockPage.js';
+import type { SimulatorBrowserPage } from '../types/session.js';
 import { SimulatorActionType } from '../utils/telemetry/simulatorActionTaxonomy.js';
 import { SimulatorEmailScreenId } from '@signalsafe/simulator-core/devicePayload';
 import { SimulatorApp } from '@signalsafe/simulator-core/simulatorApp';
@@ -66,10 +68,11 @@ export function applyBrowserScreen(
 function applyClickLinkAction(
     state: SimulatorViewState,
     action: Extract<SimulatorAction, { type: typeof SimulatorActionType.ClickLink }>,
+    pages: readonly SimulatorBrowserPage[],
 ): SimulatorViewState {
-    if (action.href == null && action.pageId == null) return state;
-    const pageId =
-        typeof action.pageId === 'string' && action.pageId.length > 0 ? action.pageId : 'landing';
+    const target = resolveMockPage(pages, action.href, action.pageId);
+    if (!target) return state;
+    const pageId = target.id;
     const switched = applySwitchApp(state, SimulatorApp.Internet);
     return {
         ...switched,
@@ -84,6 +87,7 @@ function applyClickLinkAction(
 export function applySimulatorAction(
     state: SimulatorViewState,
     action: SimulatorAction,
+    pages: readonly SimulatorBrowserPage[] = [],
 ): SimulatorViewState {
     let next: SimulatorViewState = {
         ...state,
@@ -98,7 +102,7 @@ export function applySimulatorAction(
             next = applySwitchApp(next, action.app);
             break;
         case SimulatorActionType.ClickLink:
-            next = applyClickLinkAction(next, action);
+            next = applyClickLinkAction(next, action, pages);
             break;
         case SimulatorActionType.CheckContact:
         case SimulatorActionType.CheckContacts:

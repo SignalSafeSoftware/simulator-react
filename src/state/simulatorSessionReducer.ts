@@ -30,6 +30,7 @@ import {
 function viewReducer(
     state: SimulatorViewState,
     action: SimulatorDispatchAction,
+    pages: NonNullable<SimulatorSessionState['payload']['browser']>['pages'],
 ): SimulatorViewState {
     switch (action.type) {
         case SimulatorDispatchActionType.SwitchApp:
@@ -73,7 +74,7 @@ function viewReducer(
                 contactsSearchQuery: typeof action.query === 'string' ? action.query : '',
             };
         case SimulatorDispatchActionType.SimulatorAction:
-            return applySimulatorAction(state, action.action);
+            return applySimulatorAction(state, action.action, pages);
         default:
             return state;
     }
@@ -112,7 +113,7 @@ export function simulatorSessionReducer(
     }
     return {
         ...state,
-        view: viewReducer(state.view, action),
+        view: viewReducer(state.view, action, state.payload.browser?.pages ?? []),
     };
 }
 

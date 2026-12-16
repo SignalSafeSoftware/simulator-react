@@ -110,7 +110,7 @@ it('does not treat authored malformed URLs as a reason to leave the sandbox', ()
             pages={[{ id: 'broken', title: 'Broken', url: 'not a url', html: '<p>Example</p>' }]}
         />,
     );
-    const input = screen.getByRole('searchbox', { name: 'Search or enter address' });
+    const input = screen.getByRole('textbox', { name: 'Search or enter address' });
     fireEvent.change(input, { target: { value: 'https://unknown.example.test' } });
     const form = input.closest('form');
     if (!form) throw new Error('Address form missing');

@@ -1,3 +1,4 @@
+import { MockPageLinkContext } from './contract/MockPageLinks.js';
 /**
  * Shared simulator core: given session state, renders shell + active app + contacts modal.
  */
@@ -188,65 +189,69 @@ export default function SimulatorWithSession({
     );
 
     return (
-        <SimulatorErrorBoundary>
-            <div
-                className={SIM_RUNTIME}
-                data-simulator-app={screenMeta.app}
-                data-simulator-screen={screenMeta.screen}
-                data-simulator-label={screenMeta.label}
-            >
-                <SimulatorDiagnosticsBand
-                    controls={developerControls}
-                    payload={payload}
-                    timelineEntries={developerToolsTimelineEntries}
-                    runtimeIssues={developerToolsRuntimeIssues}
-                />
-                <div className={SIM_RUNTIME_APP_ROOT}>
-                    <PhoneSimulatorShell
-                        activeChannel={activeChannel}
-                        onChannelChange={handleChannelChange}
-                        exitSlot={exitLink}
-                        exitTo={exitLink ? undefined : exitTo}
-                        exitLabel={exitLabel}
-                        compact={compact}
-                        hideBottomNav={shouldHideSimulatorNavigation(view, 'scenario')}
-                        secondaryMenu={
-                            secondaryMenu
-                                ? {
-                                      items: secondaryMenu.items,
-                                      activeId: secondaryMenu.activeId,
-                                      onSelect: secondaryMenu.onSelect,
-                                      onSecondaryBack: secondaryMenu.onSecondaryBack,
-                                  }
-                                : undefined
-                        }
-                    >
-                        <div
-                            className={joinClasses(
-                                SIM_RUNTIME_SCREEN,
-                                SIM_CHANNEL,
-                                simChannelModifierForShellChannel(activeChannel),
-                            )}
+        <MockPageLinkContext.Provider
+            value={{ pages: payload.browser?.pages ?? [], onAction: renderContext.onAction }}
+        >
+            <SimulatorErrorBoundary>
+                <div
+                    className={SIM_RUNTIME}
+                    data-simulator-app={screenMeta.app}
+                    data-simulator-screen={screenMeta.screen}
+                    data-simulator-label={screenMeta.label}
+                >
+                    <SimulatorDiagnosticsBand
+                        controls={developerControls}
+                        payload={payload}
+                        timelineEntries={developerToolsTimelineEntries}
+                        runtimeIssues={developerToolsRuntimeIssues}
+                    />
+                    <div className={SIM_RUNTIME_APP_ROOT}>
+                        <PhoneSimulatorShell
+                            activeChannel={activeChannel}
+                            onChannelChange={handleChannelChange}
+                            exitSlot={exitLink}
+                            exitTo={exitLink ? undefined : exitTo}
+                            exitLabel={exitLabel}
+                            compact={compact}
+                            hideBottomNav={shouldHideSimulatorNavigation(view, 'scenario')}
+                            secondaryMenu={
+                                secondaryMenu
+                                    ? {
+                                          items: secondaryMenu.items,
+                                          activeId: secondaryMenu.activeId,
+                                          onSelect: secondaryMenu.onSelect,
+                                          onSecondaryBack: secondaryMenu.onSecondaryBack,
+                                      }
+                                    : undefined
+                            }
                         >
-                            {activeContent}
-                        </div>
-                    </PhoneSimulatorShell>
+                            <div
+                                className={joinClasses(
+                                    SIM_RUNTIME_SCREEN,
+                                    SIM_CHANNEL,
+                                    simChannelModifierForShellChannel(activeChannel),
+                                )}
+                            >
+                                {activeContent}
+                            </div>
+                        </PhoneSimulatorShell>
+                    </div>
                 </div>
-            </div>
-            <SimulatorDialog
-                open={view.contactsPanelOpen}
-                onClose={onToggleContactsPanel}
-                aria-label={screenLocale.t('screen.simulatorWithSession.verify.contact')}
-                footer={
-                    renderContactsOverlay ? undefined : (
-                        <SimulatorButton onClick={onToggleContactsPanel}>
-                            {screenLocale.t('screen.simulatorWithSession.close')}
-                        </SimulatorButton>
-                    )
-                }
-            >
-                {contactsOverlayContent}
-            </SimulatorDialog>
-        </SimulatorErrorBoundary>
+                <SimulatorDialog
+                    open={view.contactsPanelOpen}
+                    onClose={onToggleContactsPanel}
+                    aria-label={screenLocale.t('screen.simulatorWithSession.verify.contact')}
+                    footer={
+                        renderContactsOverlay ? undefined : (
+                            <SimulatorButton onClick={onToggleContactsPanel}>
+                                {screenLocale.t('screen.simulatorWithSession.close')}
+                            </SimulatorButton>
+                        )
+                    }
+                >
+                    {contactsOverlayContent}
+                </SimulatorDialog>
+            </SimulatorErrorBoundary>
+        </MockPageLinkContext.Provider>
     );
 }

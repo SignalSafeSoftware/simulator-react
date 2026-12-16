@@ -1,3 +1,28 @@
+# Current package state: 0.22.3
+
+The manifest declares the prepared `0.22.3` release. Registry publication,
+installed host adoption and GitHub Pages deployment are separate verification
+steps; no completed publication is claimed by this source update.
+
+- Resolve included HTTP(S) email/message links into the shared Internet app, preserving exact authored page IDs, paths and query values.
+- Load immutable Page references through a typed, cancellation-aware host resolver; preserve unavailable/error states and component-rendered content.
+- Share the browser toolbar and retain the authored default Page for Home navigation in both scenario and device-app routes.
+- Keep links inside the mocked browser; unrelated or credential-bearing addresses do not navigate externally.
+
+
+The complete editor and simulator behavior is owned in these packages. Hosts keep
+transport, authentication, content retention and persistence. Existing active tests
+and retained content are not rewritten by these presentation changes.
+
+See the package README for integration and the owning test/build commands in
+`package.json`. The coordinated release report records the exact local checks,
+packed artifact identities and any remaining publishing or coverage gaps.
+
+## Earlier state and release evidence
+
+The following dated source records are historical; current versions come from the
+manifest and current availability comes from the registry/release workflows.
+
 # Current npm release: @signalsafe/simulator-react 0.22.1
 
 The trusted-publishing migration prepares patch `0.22.1` under immutable

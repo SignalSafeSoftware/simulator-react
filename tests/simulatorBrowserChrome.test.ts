@@ -47,8 +47,8 @@ describe('SimulatorBrowserChrome', () => {
         expect(flattenText(renderer!.toJSON())).toContain('Page body');
 
         await act(async () => {
-            renderer!.root.findByProps({ 'aria-label': 'Back' }).props.onClick();
-            renderer!.root.findByProps({ 'aria-label': 'Forward' }).props.onClick();
+            renderer!.root.findByProps({ 'aria-label': 'Back page' }).props.onClick();
+            renderer!.root.findByProps({ 'aria-label': 'Forward page' }).props.onClick();
             renderer!.root.findByProps({ 'aria-label': 'Refresh' }).props.onClick();
             renderer!.root.findByProps({ 'aria-label': 'Home' }).props.onClick();
         });
@@ -79,7 +79,7 @@ describe('SimulatorBrowserChrome', () => {
             (node) => node.type === 'span' && node.props.style?.backgroundColor != null,
         );
         expect(highlighted).toHaveLength(2);
-        expect(flattenText(renderer!.toJSON())).toContain('Portal');
+        expect(flattenText(renderer!.toJSON())).toContain('Internet');
         expect(flattenText(renderer!.toJSON())).toContain('https://evil.example.test/login');
     });
 
@@ -105,4 +105,24 @@ describe('SimulatorBrowserChrome', () => {
         expect(highlighted).toHaveLength(0);
         expect(flattenText(renderer!.toJSON())).toContain('https://example.test');
     });
+});
+
+it('keeps the plain URL readable with explicitly empty highlights', async () => {
+    let renderer: ReactTestRenderer | null = null;
+    await act(async () => {
+        renderer = TestRenderer.create(
+            React.createElement(SimulatorBrowserChrome, {
+                title: 'Portal',
+                url: 'https://example.test/plain',
+                urlHighlightSegments: [],
+            }),
+        );
+    });
+    expect(renderer!.root.findByType('input').props.value).toBe('https://example.test/plain');
+    expect(renderer!.root.findByType('input').props.readOnly).toBe(true);
+    expect(
+        renderer!.root.findAll(
+            (node) => node.type === 'span' && node.props.style?.backgroundColor != null,
+        ),
+    ).toHaveLength(0);
 });

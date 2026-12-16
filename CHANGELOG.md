@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.22.3 — Prepared 2026-12-16
+
+- Resolve included HTTP(S) email/message links into the shared Internet app, preserving exact authored page IDs, paths and query values.
+- Load immutable Page references through a typed, cancellation-aware host resolver; preserve unavailable/error states and component-rendered content.
+- Share the browser toolbar and retain the authored default Page for Home navigation in both scenario and device-app routes.
+- Keep links inside the mocked browser; unrelated or credential-bearing addresses do not navigate externally.
+
+
 ## 0.22.2 — unpublished peer candidate (2026-11-29)
 
 Qualify React 18.3.1 and 19.3.1 with normal strict dependency resolution, owner types/builds and complete unchanged coverage gates. Shared runtime screens and theme output remain unchanged. Native form refs accept the React ref contract, element return types use ReactElement, and timeline refs initialize undefined explicitly. Tests mount/update renderers within act and exercise pending sends, missing Home data and settled mail details.

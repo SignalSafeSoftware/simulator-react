@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/simulator-react",
-    "version": "0.22.2",
+    "version": "0.22.3",
     "type": "module",
     "description": "UI-kit agnostic React device simulator shell, session state, and utilities (no routing or API).",
     "license": "MIT",
@@ -618,6 +618,16 @@
             "types": "./dist/contract/scriptedConversationClock.d.ts",
             "import": "./dist/contract/scriptedConversationClock.js",
             "default": "./dist/contract/scriptedConversationClock.js"
+        },
+        "./contract/MockPageLinks": {
+            "types": "./dist/contract/MockPageLinks.d.ts",
+            "import": "./dist/contract/MockPageLinks.js",
+            "default": "./dist/contract/MockPageLinks.js"
+        },
+        "./apps/browser/BrowserPageContent": {
+            "types": "./dist/apps/browser/BrowserPageContent.d.ts",
+            "import": "./dist/apps/browser/BrowserPageContent.js",
+            "default": "./dist/apps/browser/BrowserPageContent.js"
         }
     },
     "files": [
@@ -657,35 +667,35 @@
     },
     "dependencies": {
         "@signalsafe/simulator-core": "0.7.4",
-        "@signalsafe/tree-spec": "^0.4.1",
-        "lucide-react": "^1.31.0",
-        "libphonenumber-js": "^1.13.13"
+        "@signalsafe/tree-spec": "^0.4.7",
+        "lucide-react": "1.93.0",
+        "libphonenumber-js": "1.13.18"
     },
     "peerDependencies": {
         "react": "^18.0.0 || ^19.3.1",
         "react-dom": "^18.0.0 || ^19.3.1",
-        "@signalsafe/simulator-theme-bootstrap": "^0.13.6"
+        "@signalsafe/simulator-theme-bootstrap": "^0.13.7"
     },
     "devDependencies": {
         "@testing-library/dom": "^10.4.2",
         "@testing-library/react": "^16.3.3",
-        "@types/node": "26.6.11",
-        "@types/react": "^18.2.66",
+        "@types/node": "26.6.12",
+        "@types/react": "18.3.33",
         "@types/react-dom": "^18.2.22",
-        "@types/react-test-renderer": "^18.3.0",
-        "@vitest/coverage-v8": "^5.0.1",
+        "@types/react-test-renderer": "18.3.2",
+        "@vitest/coverage-v8": "5.1.2",
         "jscpd": "^5.4.0",
-        "jsdom": "31.2.0",
-        "oxfmt": "0.82.0",
-        "oxlint": "1.96.0",
+        "jsdom": "31.3.0",
+        "oxfmt": "0.83.0",
+        "oxlint": "1.98.0",
         "react": "^18.3.1",
         "react-dom": "^18.3.1",
         "react-test-renderer": "^18.3.1",
-        "tsx": "^4.23.13",
+        "tsx": "4.23.16",
         "typescript": "^7.0.2",
-        "vite": "^8.3.0",
-        "vitest": "^5.0.1",
-        "@signalsafe/simulator-theme-bootstrap": "0.13.6",
+        "vite": "8.4.4",
+        "vitest": "5.1.2",
+        "@signalsafe/simulator-theme-bootstrap": "0.13.7",
         "@yarnpkg/lockfile": "1.1.0",
         "semver": "7.8.6"
     },

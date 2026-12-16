@@ -1,16 +1,15 @@
 import { simulatorAnchorAttributes } from '../../contract/semanticAnchors.js';
-import { SIM_INPUT, SIM_BTN_OUTLINE } from '../../ui/styles/simulatorClasses.js';
-import { INPUT_TYPE_SEARCH, AUTOCOMPLETE_OFF } from '../../constants.js';
+import { SIM_BTN_OUTLINE } from '../../ui/styles/simulatorClasses.js';
 import {
     BROWSER_ACTION_TYPE,
     BROWSER_ACTION_VERSION,
     browserActionSchema,
     type BrowserAction,
 } from '@signalsafe/simulator-core/apps/browserProtocol';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { BrowserToolbar } from './BrowserToolbar.js';
 import { DevicePage } from '../shared/DevicePage.js';
 import { createSimulatorId } from '@signalsafe/simulator-core/apps/id';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, Fragment, type ReactNode } from 'react';
 import { useBrowserHistory } from './useBrowserHistory.js';
 import { buildBrowserDocument } from './browserDocument.js';
 import { SEARCH_ACTION, searchResultPage, unavailablePage } from './browserWorkbenchPages.js';
@@ -126,6 +125,8 @@ export default function BrowserWorkbench({
     themeCss = '',
     pages,
     pageId,
+    homePageId,
+    renderPage,
     onNavigate,
     onAction,
     showActionStatus = true,
@@ -135,6 +136,8 @@ export default function BrowserWorkbench({
     templates?: ReactNode;
     pages?: readonly MockPage[];
     pageId?: string;
+    homePageId?: string;
+    renderPage?: (pageId: string, navigate: (page: MockPage) => void) => ReactNode;
     onNavigate?: (page: MockPage) => void;
     onAction?: (action: BrowserAction) => MockPage | void;
     mode?: 'html' | 'react' | 'templates';
@@ -143,6 +146,7 @@ export default function BrowserWorkbench({
     const { nav, setNav, address, setAddress } = useBrowserHistory(pages, pageId, onNavigate);
     const { history, position, page } = nav;
     const [last, setLast] = useState('');
+    const [reload, setReload] = useState(0);
     const previousPage = history[position - 1];
     const nextPage = history[position + 1];
     function navigate(next: MockPage) {
@@ -199,64 +203,53 @@ export default function BrowserWorkbench({
                 templates
             ) : (
                 <>
-                    <form
-                        className='prototype-address-group'
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            submitAddress();
+                    <BrowserToolbar
+                        address={address}
+                        onAddressChange={setAddress}
+                        onSubmit={submitAddress}
+                        onBack={previousPage ? () => goTo(position - 1, previousPage) : undefined}
+                        onForward={nextPage ? () => goTo(position + 1, nextPage) : undefined}
+                        onRefresh={() => {
+                            setAddress(page.url);
+                            setReload((value) => value + 1);
                         }}
-                    >
-                        <button
-                            className={SIM_BTN_OUTLINE}
-                            type='button'
-                            aria-label={t('app.browser.back')}
-                            title={t('app.browser.back')}
-                            disabled={!previousPage}
-                            onClick={() => previousPage && goTo(position - 1, previousPage)}
-                        >
-                            <ArrowLeft size={18} aria-hidden='true' />
-                        </button>
-                        <button
-                            className={SIM_BTN_OUTLINE}
-                            type='button'
-                            aria-label={t('app.browser.forward')}
-                            title={t('app.browser.forward')}
-                            disabled={!nextPage}
-                            onClick={() => nextPage && goTo(position + 1, nextPage)}
-                        >
-                            <ArrowRight size={18} aria-hidden='true' />
-                        </button>
-                        <input
-                            className={SIM_INPUT}
-                            type={INPUT_TYPE_SEARCH}
-                            aria-label={t('app.browser.address')}
-                            placeholder={t('app.browser.address')}
-                            value={address}
-                            onChange={(event) => setAddress(event.target.value)}
-                            autoComplete={AUTOCOMPLETE_OFF}
-                            spellCheck={false}
-                        />
-                    </form>
-                    {mode === 'html' ? (
-                        <HtmlMockPage page={page} onAction={action} themeCss={themeCss} />
-                    ) : (
-                        <ReactMockPage
-                            pageId='react-example'
-                            onAction={action}
-                            render={(emit) => (
-                                <>
-                                    <h3>{t('app.browser.example.title')}</h3>
-                                    <p>{t('app.browser.example.body')}</p>
-                                    <button
-                                        className={SIM_BTN_OUTLINE}
-                                        onClick={() => emit('open-account')}
-                                    >
-                                        {t('app.browser.example.account')}
-                                    </button>
-                                </>
-                            )}
-                        />
-                    )}
+                        onHome={() => {
+                            const home =
+                                pages?.find((item) => item.id === homePageId) ??
+                                pages?.[0] ??
+                                history[0];
+                            if (home && home.id !== page.id) navigate(home);
+                            else setAddress(page.url);
+                        }}
+                    />
+                    <Fragment key={`${page.id}:${reload}`}>
+                        {renderPage?.(page.id, navigate) ??
+                            (mode === 'html' ? (
+                                <HtmlMockPage
+                                    key={reload}
+                                    page={page}
+                                    onAction={action}
+                                    themeCss={themeCss}
+                                />
+                            ) : (
+                                <ReactMockPage
+                                    pageId='react-example'
+                                    onAction={action}
+                                    render={(emit) => (
+                                        <>
+                                            <h3>{t('app.browser.example.title')}</h3>
+                                            <p>{t('app.browser.example.body')}</p>
+                                            <button
+                                                className={SIM_BTN_OUTLINE}
+                                                onClick={() => emit('open-account')}
+                                            >
+                                                {t('app.browser.example.account')}
+                                            </button>
+                                        </>
+                                    )}
+                                />
+                            ))}
+                    </Fragment>
                     <output aria-live='polite'>{last}</output>
                 </>
             )}
