@@ -1,8 +1,13 @@
-# Current package state: 0.22.3
+# Current package state: 0.22.4
 
-The manifest declares the prepared `0.22.3` release. Registry publication,
+The manifest declares the prepared `0.22.4` release. Registry publication,
 installed host adoption and GitHub Pages deployment are separate verification
 steps; no completed publication is claimed by this source update.
+
+The immutable `v0.22.3` release attempt was not published. Its scanner passed
+analysis on the default branch, but the verifier requested `v0.22.3` as a branch
+and stopped publication. Version 0.22.4 changes only tag-scope binding and release
+metadata; runtime behavior is unchanged. See the [patch changefile](changes/0.22.4.md).
 
 - Resolve included HTTP(S) email/message links into the shared Internet app, preserving exact authored page IDs, paths and query values.
 - Load immutable Page references through a typed, cancellation-aware host resolver; preserve unavailable/error states and component-rendered content.
