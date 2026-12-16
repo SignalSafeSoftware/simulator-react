@@ -16,3 +16,6 @@ pnpm-debug.log*
 
 # Shared Python verification cache
 __pycache__/
+
+# Yarn is the authoritative package dependency lock.
+/package-lock.json
