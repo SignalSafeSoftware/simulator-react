@@ -1,5 +1,4 @@
 import { resolveMockPage } from '../utils/navigation/resolveMockPage.js';
-import type { SimulatorBrowserPage } from '../types/session.js';
 import { SimulatorActionType } from '../utils/telemetry/simulatorActionTaxonomy.js';
 import { SimulatorEmailScreenId } from '@signalsafe/simulator-core/devicePayload';
 import { SimulatorApp } from '@signalsafe/simulator-core/simulatorApp';
@@ -8,6 +7,7 @@ import { SimulatorApp } from '@signalsafe/simulator-core/simulatorApp';
  */
 
 import {
+    type SimulatorBrowserPage,
     type SimulatorViewState,
     type SimulatorAction,
     BROWSER_HISTORY_MAX,

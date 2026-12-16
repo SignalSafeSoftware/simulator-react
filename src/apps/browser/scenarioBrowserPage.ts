@@ -53,12 +53,11 @@ export function scenarioBrowserPage(page: SimulatorBrowserPage, t: Translate): M
     const warning = page.warningBanner
         ? `<aside role="alert">${escapeBrowserHtml(page.warningBanner)}</aside>`
         : '';
-    const paragraph =
-        page.layout === 'html'
-            ? content
-            : content
-              ? `<p style="white-space:pre-wrap">${escapeBrowserHtml(content)}</p>`
-              : '';
+    let paragraph = content;
+    if (page.layout !== 'html')
+        paragraph = content
+            ? `<p style="white-space:pre-wrap">${escapeBrowserHtml(content)}</p>`
+            : '';
     const media = page.showMediaPlaceholder ? '<div aria-hidden="true">▶</div>' : '';
     return {
         id: page.id,

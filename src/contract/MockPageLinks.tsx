@@ -24,8 +24,8 @@ export function useMockPageText(text: string): ReactNode {
             target = resolveMockPage(context.pages, href);
         }
         const index = match.index;
-        parts.push(text.slice(offset, index));
         parts.push(
+            text.slice(offset, index),
             target ? (
                 <SimulatorButton
                     key={index}

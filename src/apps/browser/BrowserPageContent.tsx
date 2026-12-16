@@ -24,7 +24,7 @@ export function useBrowserPageContent(payload: SimulatorBrowserPayload | null) {
         () => [
             ...new Set(
                 payload?.pages.flatMap((page) =>
-                    page.layout === 'html' && page.content && page.content.startsWith('page:')
+                    page.layout === 'html' && page.content?.startsWith('page:')
                         ? [page.content]
                         : [],
                 ) ?? [],
@@ -75,19 +75,12 @@ export function useBrowserPageContent(payload: SimulatorBrowserPayload | null) {
                 ? payload
                 : {
                       ...payload,
-                      pages: payload.pages.map((page) =>
-                          page.layout === 'html' &&
-                          page.content &&
-                          loaded?.content.has(page.content)
-                              ? {
-                                    ...page,
-                                    content:
-                                        typeof loaded.content.get(page.content) === 'string'
-                                            ? String(loaded.content.get(page.content))
-                                            : '',
-                                }
-                              : page,
-                      ),
+                      pages: payload.pages.map((page) => {
+                          if (page.layout !== 'html' || !page.content) return page;
+                          const content = loaded?.content.get(page.content);
+                          if (content === undefined) return page;
+                          return { ...page, content: typeof content === 'string' ? content : '' };
+                      }),
                   },
     };
 }

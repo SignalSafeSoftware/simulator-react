@@ -188,10 +188,12 @@ export default function SimulatorWithSession({
         />
     );
 
+    const mockPageLinks = useMemo(
+        () => ({ pages: payload.browser?.pages ?? [], onAction: renderContext.onAction }),
+        [payload.browser?.pages, renderContext.onAction],
+    );
     return (
-        <MockPageLinkContext.Provider
-            value={{ pages: payload.browser?.pages ?? [], onAction: renderContext.onAction }}
-        >
+        <MockPageLinkContext.Provider value={mockPageLinks}>
             <SimulatorErrorBoundary>
                 <div
                     className={SIM_RUNTIME}

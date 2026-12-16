@@ -5,14 +5,17 @@ import { SimulatorActionType } from '../../utils/telemetry/simulatorActionTaxono
 import { getBrowserSubmitTargetId } from '../../utils/navigation/simulatorSecondaryMenuHelpers.js';
 import { SimulatorActions } from '../../actions/simulatorActions.js';
 import { useSimulatorLocale } from '../../i18n/SimulatorLocale.js';
-import type { SimulatorAction, SimulatorBrowserPayload } from '../../types/session.js';
+import type {
+    SimulatorAction,
+    SimulatorBrowserPayload,
+    SimulatorBrowserPage,
+} from '../../types/session.js';
 import BrowserWorkbench from './BrowserWorkbench.js';
 import BrowserPageRenderer from '../../views/browser/BrowserPageRenderer.js';
 import type {
     SimulatorChoiceRenderProps,
     SimulatorFeedbackRenderProps,
 } from '../../ui/renderSlots.js';
-import type { SimulatorBrowserPage } from '../../types/session.js';
 import { scenarioBrowserAction, scenarioBrowserPage } from './scenarioBrowserPage.js';
 
 /** Device and scenario content share the workbench's address bar, sandbox and history. */
