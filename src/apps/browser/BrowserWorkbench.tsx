@@ -171,6 +171,12 @@ export default function BrowserWorkbench({
         setNav((current) => ({ ...current, position: index, page: target }));
         setAddress(target.url);
     }
+    let backAction: (() => void) | undefined;
+    if (localHistory && previousPage) {
+        backAction = () => goTo(position - 1, previousPage);
+    } else if (backStack && backStack.length > 0) {
+        backAction = onBack;
+    }
     function search(query: string) {
         navigate(searchResultPage(t, query));
     }
@@ -217,13 +223,7 @@ export default function BrowserWorkbench({
                         address={address}
                         onAddressChange={setAddress}
                         onSubmit={submitAddress}
-                        onBack={
-                            localHistory && previousPage
-                                ? () => goTo(position - 1, previousPage)
-                                : backStack && backStack.length > 0
-                                  ? onBack
-                                  : undefined
-                        }
+                        onBack={backAction}
                         onForward={nextPage ? () => goTo(position + 1, nextPage) : undefined}
                         onRefresh={() => {
                             setAddress(page.url);
