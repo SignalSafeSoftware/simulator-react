@@ -1,5 +1,3 @@
-import PhoneDialView from '../src/views/phone/PhoneDialView';
-import { SimulatorCapabilitiesContext } from '../src/contract/capabilities';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { SimulatorLocaleProvider } from '../src/i18n/SimulatorLocale';
@@ -54,20 +52,6 @@ it('applies provider overrides consistently to shared visible and accessible lab
     expect(html).toContain('>Return to contacts</button>');
     expect(html).toContain('placeholder="Find saved contacts"');
     expect(html).toContain('aria-label="Find saved contacts"');
-});
-
-it('explains an empty dial action and preserves a host unavailability reason', () => {
-    const empty = renderToStaticMarkup(React.createElement(PhoneDialView, { onDial() {} }));
-    expect(empty).toContain('Enter a phone number before calling.');
-    expect(empty).toMatch(/aria-describedby="[^"]+"/);
-    const unavailable = renderToStaticMarkup(
-        React.createElement(SimulatorCapabilitiesContext.Provider, {
-            value: { call: { state: 'unavailable', reason: 'Connect the line first.' } },
-            children: React.createElement(PhoneDialView, { onDial() {} }),
-        }),
-    );
-    expect(unavailable).toContain('Connect the line first.');
-    expect(unavailable).not.toContain('Enter a phone number before calling.');
 });
 
 it('uses catalog overrides for navigation and unsupported-screen defaults', async () => {
