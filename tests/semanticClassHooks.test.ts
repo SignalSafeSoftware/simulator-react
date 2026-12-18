@@ -60,7 +60,7 @@ import {
 import { SIM_BTN_SCREEN_BACK } from '../src/ui/styles/simulatorClasses.js';
 import PhoneIncomingScene from '../src/views/phone/PhoneIncomingScene';
 import { SimulatorDetailBackBar } from '../src/ui/layout/SimulatorDetail.js';
-import SimulatorErrorBoundary from '../src/SimulatorErrorBoundary';
+import { renderFailedSimulator } from './support/renderFailedSimulator.js';
 import UnsupportedScreenFallback from '../src/UnsupportedScreenFallback';
 vi.mock('../src/shell/PhoneSimulatorShell.js', () => ({
     default: ({ children }: { children?: React.ReactNode }) =>
@@ -495,19 +495,9 @@ describe('semantic simulator class hooks', () => {
         expect(findWithClass(renderer!.root, SIM_MESSAGES_BUBBLE_THEM)).toHaveProperty('props');
     });
     it('renders error and unsupported semantic classes', async () => {
-        function Boom(): React.ReactElement {
-            throw new Error('boom');
-        }
-        await act(async () => {
-            renderer = TestRenderer.create(
-                React.createElement(SimulatorErrorBoundary, {
-                    showDiagnostics: true,
-                    children: React.createElement(Boom),
-                }),
-            );
-        });
-        expect(findWithClass(renderer!.root, SIM_ERROR)).toHaveProperty('props');
-        expect(findWithClass(renderer!.root, SIM_ERROR_DIAGNOSTICS)).toHaveProperty('props');
+        renderer = await renderFailedSimulator({ showDiagnostics: true });
+        expect(findWithClass(renderer.root, SIM_ERROR)).toHaveProperty('props');
+        expect(findWithClass(renderer.root, SIM_ERROR_DIAGNOSTICS)).toHaveProperty('props');
         await act(async () => {
             renderer!.update(
                 React.createElement(UnsupportedScreenFallback, {
@@ -517,6 +507,6 @@ describe('semantic simulator class hooks', () => {
                 }),
             );
         });
-        expect(findWithClass(renderer!.root, SIM_UNSUPPORTED)).toHaveProperty('props');
+        expect(findWithClass(renderer.root, SIM_UNSUPPORTED)).toHaveProperty('props');
     });
 });
