@@ -19,3 +19,5 @@ __pycache__/
 
 # Yarn is the authoritative package dependency lock.
 /package-lock.json
+
+.yarn/install-state.gz

@@ -641,7 +641,7 @@
     "engines": {
         "node": ">=19.0.0"
     },
-    "packageManager": "yarn@1.22.22",
+    "packageManager": "yarn@4.19.0",
     "publishConfig": {
         "access": "public"
     },
@@ -668,15 +668,16 @@
     "dependencies": {
         "@signalsafe/simulator-core": "0.7.4",
         "@signalsafe/tree-spec": "^0.4.7",
-        "lucide-react": "1.93.0",
-        "libphonenumber-js": "1.13.18"
+        "libphonenumber-js": "1.13.18",
+        "lucide-react": "1.93.0"
     },
     "peerDependencies": {
+        "@signalsafe/simulator-theme-bootstrap": "^0.13.7",
         "react": "^18.0.0 || ^19.3.1",
-        "react-dom": "^18.0.0 || ^19.3.1",
-        "@signalsafe/simulator-theme-bootstrap": "^0.13.7"
+        "react-dom": "^18.0.0 || ^19.3.1"
     },
     "devDependencies": {
+        "@signalsafe/simulator-theme-bootstrap": "0.13.7",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/react": "^16.3.3",
         "@types/node": "26.6.12",
@@ -691,13 +692,12 @@
         "react": "^18.3.1",
         "react-dom": "^18.3.1",
         "react-test-renderer": "^18.3.1",
+        "semver": "7.8.6",
         "tsx": "4.23.16",
         "typescript": "^7.0.2",
         "vite": "8.4.4",
         "vitest": "5.1.2",
-        "@signalsafe/simulator-theme-bootstrap": "0.13.7",
-        "@yarnpkg/lockfile": "1.1.0",
-        "semver": "7.8.6"
+        "yaml": "^2.8.2"
     },
     "peerDependenciesMeta": {
         "@signalsafe/simulator-theme-bootstrap": {
