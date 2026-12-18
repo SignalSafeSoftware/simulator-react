@@ -1,3 +1,4 @@
 {
+  "tsConfig": { "compilerOptions": { "module": "esnext", "moduleResolution": "bundler", "jsx": "react-jsx" } },
   "detectiveOptions": { "ts": { "skipTypeImports": true }, "tsx": { "skipTypeImports": true } }
 }
